@@ -65,8 +65,8 @@
 <details>
 <summary><b>Moves and rules</b></summary>
 
-- **Hybrid breeding:** Two blooming tulips on neighbouring tiles can breed a hybrid seed; new varieties go into the catalogue (`C`).
-- **Bazaar & tulip mania:** Sell bulbs and flowers at the bazaar (`B`) and buy bulb packs there. Prices rise and crash, especially during a tulip mania.
+- **Hybrid breeding:** Two blooming tulips on neighbouring tiles can breed a hybrid seed; new varieties go into the catalogue (`C`), which can be filtered by All, Found, Locked or Rare.
+- **Bazaar & tulip mania:** Sell bulbs (one by one or all at once) and cut flowers (individually or all at once) at the bazaar (`B`) and buy bulb packs there. Prices rise and crash, especially during a tulip mania.
 - **Garden construction:** Build paths, beds, a pool with turtles, cypress and plane trees, lanterns and benches from the build bar; the erase tool removes them.
 - **Pests & weather:** Aphids can appear on a tulip (clean them from the tile panel), and a frost warning comes the day before a frost that can damage young bulbs.
 - **Scoring & seasons:** Each season lasts 30 days and ends with a festival scored on variety, colour harmony, fountain symmetry and decoration. The garden grows at the start of each new season (from 10x10 to 16x16 tiles).
@@ -80,7 +80,7 @@
 | Select a tile, plant, water, cut | click a bed tile, then the tile panel | |
 | Place or erase with a build tool | click or drag | `Q` / `E` rotate a decoration |
 | Pan | drag (no build tool selected) | |
-| Turn the camera / zoom | wheel / pinch to zoom | `Left` / `Right` turn, `Up` / `Down` zoom |
+| Turn the camera / zoom | right-drag, two-finger twist or `↺`/`↻` buttons / wheel or pinch to zoom | `Left` / `Right` turn, `Up` / `Down` zoom |
 | Catalogue / bazaar | HUD buttons | `C` / `B` |
 | Speed 1x / 2x / 4x | speed button | `T` |
 | Pause / back | pause button | `P` / `Esc` |
@@ -88,8 +88,8 @@
 | Fullscreen | settings | `F` |
 
 - **Global hotkeys:** `P` / `Esc` pause, `M` music, `X` effects, `L` language, `T` game speed, `F` fullscreen, `C` catalogue, `B` bazaar, `Q` / `E` rotate decoration.
-- **Audio control:** The speaker button (top right on every screen) mutes music and effects together and is remembered.
-- **Touch:** Tap bed tiles or HUD icons directly; drag to pan the terrace, pinch to zoom.
+- **Audio & language control:** Quick speaker and language buttons appear on both the title screen and the HUD; audio mute toggles music and effects together and is remembered.
+- **Touch:** Tap bed tiles or HUD icons directly; drag to pan the terrace, pinch to zoom (including on portrait phones), and use two-finger twist or the `↺`/`↻` buttons to turn the camera.
 - **Persistence:** Settings are saved in `localStorage` under `arena.lale-bahcesi.settings`; the garden under `arena.lale-bahcesi.save`, the best festival score under `arena.lale-bahcesi.best`, and the festival ledger under `arena.lale-bahcesi.ledger`. Turkish is the default language; phones start on the Low tier.
 
 <details>
@@ -109,7 +109,7 @@
 
 ## Version
 
-Current version: **v2.1 (November 2026)**, shown on the main menu next to the What's new window. See [CHANGELOG.md](CHANGELOG.md) (in Turkish) for the list of changes. New in v2.1: a local festival ledger (best 5 finished games, key `arena.lale-bahcesi.ledger`), a version label with a What's new window, and a "More games" link.
+Current version: **v2.2 (December 2026)**, shown on the main menu next to the What's new window. See [CHANGELOG.md](CHANGELOG.md) (in Turkish) for the list of changes. New in v2.2: unlocked portrait-phone zoom with two-finger twist and `↺`/`↻` camera rotate buttons, catalogue filters (All/Found/Locked/Rare), single flower and bulk bulb selling at the bazaar, quick audio/language buttons on the title screen, and stability/memory fixes (endless mode day reset, unique hybrid names, terrace GPU geometry disposal, and `?auto` save protection).
 
 ## Screenshots
 

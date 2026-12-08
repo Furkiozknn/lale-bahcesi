@@ -1,5 +1,24 @@
 # Değişiklik günlüğü
 
+## v2.2 · Aralık 2026
+
+Yenilikler
+- **Mobil kamera ve yakınlaştırma:** Dikey telefon ekranlarında pinch-to-zoom ile yakınlaştırma serbest bırakıldı; iki parmakla döndürme jesti, fare sağ tuşla sürükleyerek döndürme ve ekranda ↺/↻ kamera döndürme düğmeleri eklendi.
+- **Katalog filtreleri:** Katalog ekranına Tümü / Keşfedilen / Kilitli / Nadir filtreleri eklendi.
+- **Bazar iyileştirmeleri:** Kesik çiçekler çeşide göre tek tek de satılabiliyor; birden fazla bulunan soğanlar için tek tıkla toplu satış düğmesi eklendi.
+- **Ana menü hızlı kontrolleri:** Ana menüye hızlı ses ve dil (TR/EN) düğmeleri eklendi; yatay telefon ekranları için kompakt düzen eklendi.
+
+Düzeltmeler
+- Sonsuz bahçe moduna geçildiğinde gün sayacı sıfırlanmıyordu (31/30 görünüp hemen yeni şenlik açıyordu); artık 1. günden başlıyor.
+- Melez çeşit adları artık renk, şekil ve desen ayrımıyla benzersiz gösteriliyor; paketten gelen bir çeşidin sonradan melezlenince adının değişmesi giderildi.
+- Katalogda kilitli nadir lale silüetlerinin üzerine gelindiğinde gizli çeşidin adı artık sızmıyor.
+- 4. mevsim şenliğindeki ileri düğmesi “Yıldız” yerine “Sonuçlar” (EN: “Results”) olarak düzeltildi.
+- Portal derlemelerinde “Başka oyun” ve “Diğer oyunlar” çapraz tanıtım bağlantıları gizleniyor.
+- `?auto` / sessiz çalışma kipinde yerel kayıt (`save`), en iyi skor (`best`) ve şenlik defteri (`ledger`) artık ezilmiyor.
+- Teras yeniden kurulurken oluşan GPU geometri sızıntısı giderildi; sessizken Web Audio nota üretimi durduruldu; parsel paneli kaydırma/odak sıfırlanması ve araç çubuğu yeniden çizimi düzeltildi; kayıt verisinden DOM’a yazılan skor/defter alanları güvenli biçimde doğrulanıyor.
+
+Değişmeyenler: oyun dengesi, puanlama, bulmaca/melezleme olasılıkları ve mevcut localStorage anahtarları.
+
 ## v2.1 · Kasım 2026
 
 Yenilikler
