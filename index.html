@@ -10,7 +10,7 @@
 <meta property="og:title" content="Lale Bahçesi · Tulip Garden">
 <meta property="og:description" content="Osmanlı Lale Devri’nde sakin bir 3D bahçe kurma oyunu: soğan dikin, yeni lale çeşitleri üretin, Sultan’ın şenliğini kazanın. / A cosy 3D tulip garden builder.">
 <meta property="og:url" content="https://furkiozknn.github.io/lale-bahcesi/">
-<meta property="og:image" content="https://furkiozknn.github.io/lale-bahcesi/docs/card.jpg">
+<meta property="og:image" content="https://furkiozknn.github.io/lale-bahcesi/docs/card-3d.jpg">
 <meta property="og:image:width" content="960">
 <meta property="og:image:height" content="540">
 <meta name="twitter:card" content="summary_large_image">
@@ -919,7 +919,7 @@ const EASE = {
 const his = (() => {
   const tweens = new Set();
   let stopT = 0, olcek = 1, travma = 0;
-  const reduce = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || (window.Arena && Arena.settings && Arena.settings.motion === false); } catch (e) { return false; } };
+  const reduce = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || (window.Arena && Arena.settings && (Arena.settings.reducedMotion === true || Arena.settings.motion === false)); } catch (e) { return false; } };
   const api = {
     EASE,
     tween(obj, hedef, sure = 0.3, ease = 'outCubic') {
@@ -1962,6 +1962,26 @@ h2 {
 .toast.info { border-color: var(--line-gold); color: var(--ink); }
 @keyframes toastIn { from { opacity: 0; transform: translateY(-8px) scale(0.96); } to { opacity: 1; transform: none; } }
 
+/* v2.3: celebration card (new variety / achievement). Never takes pointer events; entrance-only animation, so a
+   reduced-motion override can never leave it invisible (JS hides it on a timer). */
+#pop {
+  position: fixed; left: 50%; top: 28vh; transform: translateX(-50%); z-index: 26;
+  width: min(88vw, 340px); box-sizing: border-box; padding: 12px 18px; text-align: center; pointer-events: none;
+  border-radius: 18px; background: rgba(255, 249, 240, 0.98); color: var(--ink);
+  border: 2px solid var(--gold); box-shadow: var(--shadow-md), 0 0 0 4px rgba(244, 195, 75, 0.28);
+}
+#pop.k-disc { border-color: var(--accent); box-shadow: var(--shadow-md), 0 0 0 4px rgba(190, 24, 93, 0.16); }
+#pop small { display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-dark); }
+#pop.k-disc small { color: var(--accent); }
+#pop b { display: block; margin-top: 2px; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
+#pop.show { animation: popIn 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
+#pop i { position: absolute; left: 50%; top: 50%; width: 8px; height: 12px; margin: -6px 0 0 -4px; border-radius: 60% 40% 60% 40%; background: var(--accent); opacity: 0; animation: popPetal 0.9s ease-out calc(var(--i) * 30ms) both; }
+#pop i:nth-child(3n) { background: var(--gold); }
+@keyframes popIn { from { opacity: 0; transform: translateX(-50%) translateY(-12px) scale(0.8); } to { opacity: 1; transform: translateX(-50%); } }
+@keyframes popPetal { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(200deg); } }
+.ach li.lock { border-style: dashed; }
+.ach li small { display: block; font-weight: 400; }
+
 #debug {
   position: fixed;
   left: 8px;
@@ -2161,6 +2181,31 @@ button.primary { box-shadow: inset 0 2px 0 rgba(255, 210, 225, 0.45), inset 0 -3
 }
 @media (max-width: 480px) and (max-height: 780px) { #scr-title .logo3d { height: 64px; } }
 @media (max-height: 560px) { #scr-title .logo3d { height: 52px; } .head3 .fig3, #end-body .head3 .fig3 { height: 40px; } }
+/* v2.2: title quick audio/lang, camera rotate buttons, catalogue filters, bazaar row actions, landscape phones */
+.title-quick { position: absolute; top: 10px; z-index: 2; }
+.title-quick.left { left: 10px; }
+.title-quick.right { right: 10px; }
+#cam-ctl { position: fixed; right: 10px; top: calc(var(--hud-b, 120px) + 8px); z-index: 12; display: flex; gap: 6px; }
+#cam-ctl .ibtn { min-width: 40px; min-height: 40px; width: 40px; height: 40px; padding: 0; background: var(--glass-hud); box-shadow: var(--shadow-sm); font-size: 18px; font-weight: 800; }
+@media (pointer: coarse) { #cam-ctl .ibtn { min-width: 44px; min-height: 44px; width: 44px; height: 44px; } }
+.cat-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.cat-filters button { min-height: 36px; min-width: 44px; padding: 6px 12px; font-size: 12.5px; }
+.item { flex-wrap: wrap; }
+.item-info { min-width: 0; flex: 1 1 160px; }
+.item-acts { display: inline-flex; gap: 6px; flex-shrink: 0; }
+.item-acts button { min-height: 40px; padding: 6px 12px; font-size: 12.5px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  #hud { top: 4px; padding: 4px 8px; gap: 4px 6px; }
+  .ibtn { min-width: 38px; min-height: 38px; padding: 4px; }
+  #build { bottom: 4px; padding: 4px 8px; gap: 5px; }
+  #build button { min-height: 42px; min-width: 48px; padding: 3px 6px; font-size: 11px; }
+  #coach { bottom: 58px; padding: 6px 12px; font-size: 12.5px; }
+  #tile { max-height: calc(100vh - 70px); padding: 8px 10px; gap: 6px; }
+  #scr-title .panel { gap: 8px; padding: 14px 18px; }
+  #scr-title .howto { grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 2px 0; }
+  #scr-title .howto li { padding: 6px 8px 6px 34px; font-size: 12px; }
+  #scr-title .howto li::before { left: 8px; top: 6px; width: 20px; height: 20px; font-size: 11px; }
+}
 </style>
 <script data-goatcounter="https://furkiozknn.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -2225,13 +2270,20 @@ button.primary { box-shadow: inset 0 2px 0 rgba(255, 210, 225, 0.45), inset 0 -3
 </header>
 
 <div id="toasts" role="status" aria-live="polite"></div>
+<div id="pop" class="hidden" role="status" aria-live="polite"></div>
 <div id="tile" class="glass hidden" role="dialog"></div>
 <div id="coach" class="coach glass hidden" role="status"></div>
+<div id="cam-ctl" class="hidden" role="group" aria-label="Camera">
+  <button class="ibtn" id="b-rot-l" aria-label="Rotate camera left" title="Kamerayı sola döndür / Rotate camera left (←)">↺</button>
+  <button class="ibtn" id="b-rot-r" aria-label="Rotate camera right" title="Kamerayı sağa döndür / Rotate camera right (→)">↻</button>
+</div>
 <nav id="build" class="glass hidden" aria-label="build"></nav>
 <div id="debug" class="hidden"></div>
 
 <section id="scr-title" class="screen hidden">
   <div class="panel center">
+    <button class="ibtn title-quick left" id="b-title-sound" aria-label="sound" title="Ses / Audio (M/X)"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M11 5L6 9H2v6h4l5 4V5z" stroke="currentColor" stroke-width="1.8" fill="currentColor" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></button>
+    <button class="ibtn txt title-quick right" id="b-title-lang" aria-label="language" title="Dil / Language (L)">TR</button>
     <div class="logo3d" aria-hidden="true"><img src="assets/3d/ui-bahcivan.webp" alt="" draggable="false"><img class="sogan" src="assets/3d/ui-sogan.webp" alt="" draggable="false"></div>
     <h1 data-t="title">Lale Bahçesi</h1>
     <p class="muted" data-t="sub"></p>
@@ -2264,6 +2316,9 @@ button.primary { box-shadow: inset 0 2px 0 rgba(255, 210, 225, 0.45), inset 0 -3
     <h2 data-t="newsTitle"></h2>
     <h3 data-t="ledgerTitle" style="margin:4px 0"></h3>
     <ul class="ledger" id="ledger-list"></ul>
+    <h3 id="ach-head" style="margin:4px 0"></h3>
+    <ul class="ledger" id="ach-stats"></ul>
+    <ul class="ledger ach" id="ach-list"></ul>
     <h3 id="news-ver" style="margin:4px 0"></h3>
     <ul class="news-list" id="news-list"></ul>
     <div class="btns"><button id="b-news-close" data-t="back"></button></div>
@@ -2287,6 +2342,7 @@ button.primary { box-shadow: inset 0 2px 0 rgba(255, 210, 225, 0.45), inset 0 -3
 <section id="scr-cat" class="screen hidden">
   <div class="panel wide">
     <div class="row" style="justify-content:space-between"><h2 data-t="catalogue"></h2><span id="cat-count"></span></div>
+    <div id="cat-filters" class="cat-filters" role="group" aria-label="Filter"></div>
     <div id="cat-codex-banner" class="cat-codex-banner" role="status" aria-live="polite">
       <span class="codex-icon" aria-hidden="true">📜</span>
       <span id="cat-codex-text" class="codex-text"></span>
@@ -2425,7 +2481,7 @@ const STR = {
     jt_perfect: 'Kusur bulamadım.', stars: 'Yıldız', newRecord: 'Yeni rekor!',
     partVar: 'Çeşitlilik', partHarm: 'Renk uyumu', partSym: 'Çeşme simetrisi', partDecor: 'Süsleme',
     statBlooms: 'Kesilen çiçek', statVar: 'Çeşit', statAkce: 'Akçe', statBred: 'Melez tohum',
-    nextSeason: 'Sonraki mevsim', endlessBtn: 'Sonsuz bahçe', again: 'Yeniden oyna',
+    nextSeason: 'Sonraki mevsim', results: 'Sonuçlar', endlessBtn: 'Sonsuz bahçe', again: 'Yeniden oyna',
     winTitle: 'Sultan’ın lale şenliği kazanıldı!', loseTitle: 'Bahçe şenliği tamamlandı',
     winText: 'Üç yıldız ve 20 çeşit: bahçeniz Sultan’ın gözdesi oldu.',
     loseText: 'Dört mevsim bitti. Üç yıldız ve 20 çeşit için tekrar deneyin.',
@@ -2445,7 +2501,16 @@ const STR = {
     dailyLine: 'seri {s} gün · en iyi {b}', dailyDone: 'bugün tamam', dailyWelcome: 'Günün bahçesi: toprak, ilk soğanlar ve pazar şansı herkese aynı.',
     shareLine: '{n} puan · {st}★ · {v}/20 çeşit', awWin: 'Lale Bahçesi: Sultan’ın şenliği', awStars: 'Lale Bahçesi: üç yıldızlı şenlik', awAll: 'Lale Bahçesi: 20 çeşit',
     allGames: 'Diğer oyunlar', newsTitle: 'Yenilikler ve defter', newsShort: 'Yenilikler', ledgerTitle: 'Şenlik defteri (en iyi 5)', ledgerNone: 'Henüz kayıt yok: bir oyunu bitirince buraya yazılır.', ledgerWin: 'Sultan’ın şenliği', ledgerDaily: 'günün bahçesi',
-    news: ['Şenlik defteri: bitirdiğiniz oyunların en iyi 5 skoru bu cihazda saklanır.', 'Ana menüde sürüm etiketi ve Yenilikler penceresi.', 'Ana menüye “Diğer oyunlar” bağlantısı eklendi; alt satırdaki bağlantı artık oyun merkezine gidiyor.', 'Düzeltme: yeni bir şenlik rekoru, kayıtlı en yüksek çeşit sayısını siliyordu.']
+    rareUnknown: 'Nadir Saray Lalesi', catAll: 'Tümü', catFound: 'Keşfedilen', catLocked: 'Kilitli', catRare: 'Nadir', catEmpty: 'Bu filtrede çeşit yok.', rotCamL: 'Kamerayı sola döndür', rotCamR: 'Kamerayı sağa döndür',
+    achTitle: 'Bahçıvan Defteri', achNew: 'Yeni başarım', discHead: 'Yeni çeşit!', comboN: 'Kombo ×{n}',
+    s_games: 'Bitirilen bahçe', s_blooms: 'Hasat edilen lale', s_bred: 'Yetişen melez', s_var: 'Tek bahçede en çok çeşit', s_sold: 'Satılan çiçek', s_fests: 'Katıldığın şenlik',
+    an_bloom1: 'İlk Hasat', ad_bloom1: 'İlk lalenizi kesin.', an_bloom100: 'Yüz Lale', ad_bloom100: 'Toplam 100 lale hasat edin.',
+    an_bred1: 'İlk Melez', ad_bred1: 'İlk melez fideyi yetiştirin.', an_bred25: 'Melez Ustası', ad_bred25: 'Toplam 25 melez fide yetiştirin.',
+    an_var10: 'On Çeşit', ad_var10: 'Tek bahçede 10 çeşit keşfedin.', an_var20: 'Yirmi Çeşit', ad_var20: 'Tek bahçede 20 çeşit keşfedin.',
+    an_rare1: 'Saray Lalesi', ad_rare1: 'İsimli bir nadir lale keşfedin.', an_sold50: 'Bazar Esnafı', ad_sold50: 'Toplam 50 çiçek satın.',
+    an_star3: 'Üç Yıldız', ad_star3: 'Bir şenlikte 3 yıldız alın.', an_win1: 'Sultan’ın Şenliği', ad_win1: 'Sultan’ın şenliğini kazanın.',
+    an_daily1: 'Günün Bahçıvanı', ad_daily1: 'Günün Meydan Okuması bahçesini bitirin.',
+    news: ['Bahçıvan Defteri: 11 başarım ve yaşam boyu istatistikler (bu pencerenin ortasında; ana menüde 🏅 sayacı).', 'Yeni çeşit keşfinde kutlama kartı, titreşim ve melodi; art arda hasatta yükselen notalı kombo.', 'Dikey telefonda yakınlaştırma açıldı; iki parmakla döndürme ve ↺/↻ kamera düğmeleri eklendi.', 'Katalogda Tümü / Keşfedilen / Kilitli / Nadir filtreleri; kilitli nadir lale adları artık gizli.', 'Bazarda tekil çiçek satışı ve toplu soğan satışı; ana menüde hızlı ses/dil düğmeleri.', 'Düzeltmeler: Sonsuz bahçe gün sayacı, melez ad ayrımı, teras GPU bellek sızıntısı ve ?auto kayıt koruması.']
   },
   en: {
     title: 'Lale Bahçesi', sub: 'Build a palace tulip garden in the Ottoman Tulip Era.',
@@ -2498,7 +2563,7 @@ const STR = {
     jt_perfect: 'Nothing to fault.', stars: 'Stars', newRecord: 'New record!',
     partVar: 'Variety', partHarm: 'Colour harmony', partSym: 'Fountain symmetry', partDecor: 'Decoration',
     statBlooms: 'Cut flowers', statVar: 'Varieties', statAkce: 'Akçe', statBred: 'Hybrid seeds',
-    nextSeason: 'Next season', endlessBtn: 'Endless garden', again: 'Play again',
+    nextSeason: 'Next season', results: 'Results', endlessBtn: 'Endless garden', again: 'Play again',
     winTitle: 'The Sultan’s tulip festival is won!', loseTitle: 'The garden festival is over',
     winText: 'Three stars and 20 varieties: your garden is the Sultan’s favourite.',
     loseText: 'Four seasons passed. Try again for three stars and 20 varieties.',
@@ -2518,7 +2583,16 @@ const STR = {
     dailyLine: 'streak {s} · best {b}', dailyDone: 'done today', dailyWelcome: 'Today’s garden: soil, first bulbs and market luck are the same for everyone.',
     shareLine: '{n} points · {st}★ · {v}/20 varieties', awWin: 'Lale Bahçesi: the Sultan’s festival', awStars: 'Lale Bahçesi: a three-star festival', awAll: 'Lale Bahçesi: 20 varieties',
     allGames: 'More games', newsTitle: 'What’s new and ledger', newsShort: 'What’s new', ledgerTitle: 'Festival ledger (best 5)', ledgerNone: 'No entries yet: finishing a game writes one here.', ledgerWin: 'Sultan’s festival', ledgerDaily: 'daily garden',
-    news: ['Festival ledger: the best 5 scores of the games you finish are kept on this device.', 'A version label and a What’s new window on the main menu.', 'A “More games” link on the main menu; the footer link now goes to the games hub.', 'Fix: a new festival record wiped the saved best variety count.']
+    rareUnknown: 'Rare Palace Tulip', catAll: 'All', catFound: 'Found', catLocked: 'Locked', catRare: 'Rare', catEmpty: 'No varieties match this filter.', rotCamL: 'Rotate camera left', rotCamR: 'Rotate camera right',
+    achTitle: 'Gardener’s Notebook', achNew: 'New achievement', discHead: 'New variety!', comboN: 'Combo ×{n}',
+    s_games: 'Gardens finished', s_blooms: 'Tulips harvested', s_bred: 'Hybrids bred', s_var: 'Most varieties in one garden', s_sold: 'Flowers sold', s_fests: 'Festivals attended',
+    an_bloom1: 'First Harvest', ad_bloom1: 'Cut your first tulip.', an_bloom100: 'A Hundred Tulips', ad_bloom100: 'Harvest 100 tulips in total.',
+    an_bred1: 'First Hybrid', ad_bred1: 'Breed your first hybrid seedling.', an_bred25: 'Hybrid Master', ad_bred25: 'Breed 25 hybrid seedlings in total.',
+    an_var10: 'Ten Varieties', ad_var10: 'Discover 10 varieties in one garden.', an_var20: 'Twenty Varieties', ad_var20: 'Discover 20 varieties in one garden.',
+    an_rare1: 'Palace Tulip', ad_rare1: 'Discover a named rare tulip.', an_sold50: 'Bazaar Trader', ad_sold50: 'Sell 50 flowers in total.',
+    an_star3: 'Three Stars', ad_star3: 'Earn 3 stars at a festival.', an_win1: 'Sultan’s Festival', ad_win1: 'Win the Sultan’s festival.',
+    an_daily1: 'Gardener of the Day', ad_daily1: 'Finish a Daily Challenge garden.',
+    news: ['Gardener’s Notebook: 11 achievements and lifetime stats (in the middle of this window; 🏅 counter on the title screen).', 'A celebration card, vibration and a jingle when you discover a variety; a combo with rising notes for quick harvests.', 'Unlocked pinch-to-zoom on portrait phones; added two-finger twist and ↺/↻ camera rotate buttons.', 'Catalogue filters (All / Found / Locked / Rare); locked rare tulip names stay hidden until discovered.', 'Single flower selling and bulk bulb selling at the bazaar; quick audio/language buttons on the title screen.', 'Fixes: endless garden day counter, unique hybrid names, terrace GPU geometry leak and ?auto save protection.']
   }
 };
 
@@ -2527,7 +2601,10 @@ const $ = id => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
 const FLAG = { auto: qs.has('auto'), debug: qs.has('debug'), low: qs.has('low') };
 const KEY_S = 'arena.lale-bahcesi.settings', KEY_SAVE = 'arena.lale-bahcesi.save', KEY_BEST = 'arena.lale-bahcesi.best', KEY_LEDGER = 'arena.lale-bahcesi.ledger';
-const VERSION = 'v2.1', VERSION_DATE = { tr: 'Kasım 2026', en: 'November 2026' };
+const VERSION = 'v2.3', VERSION_DATE = { tr: 'Aralık 2026', en: 'December 2026' };
+const isQuiet = () => FLAG.auto || !!(window.Arena && Arena.quiet);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeInt = v => { const n = Number(v); return Number.isFinite(n) ? Math.round(n) : 0; };
 const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -2552,21 +2629,24 @@ const rnd = () => {
 };
 const saveCfg = () => store(KEY_S, cfg);
 const dec = v => ({ c: Math.floor(v / 9), s: Math.floor((v % 9) / 3), p: v % 3 });
+const isHybridTrait = id => {
+  if (NAMED[id]) return false;
+  const d = dec(id);
+  return d.c === 8 || d.c === 9 || d.c === 1 || d.c === 5 || d.c === 6 || d.c === 7 || d.s > 0 || d.p > 0;
+};
 const registerHybrid = v => {
   const id = Number(v);
-  if (!S) return;
+  if (!S || !isHybridTrait(id)) return;
   if (!S.hybrids) S.hybrids = {};
   if (S.hybrids[id] === undefined) {
-    const idx = Object.keys(S.hybrids).length % HYBRID_ADJECTIVES.length;
-    S.hybrids[id] = idx;
+    S.hybrids[id] = id % HYBRID_ADJECTIVES.length;
   }
 };
 const isHybrid = v => {
   const id = Number(v);
   if (NAMED[id]) return false;
   if (S && S.hybrids && S.hybrids[id] !== undefined) return true;
-  const d = dec(id);
-  return d.c === 8 || d.c === 9 || d.c === 1 || d.c === 5 || d.c === 6 || d.c === 7 || d.s > 0 || d.p > 0;
+  return isHybridTrait(id);
 };
 const getHybridName = v => {
   const id = Number(v);
@@ -2578,11 +2658,13 @@ const getHybridName = v => {
 const nameOf = v => {
   const id = Number(v);
   if (NAMED[id]) return NAMED[id][cfg.lang] || NAMED[id].tr;
+  const d = dec(id);
   if (isHybrid(id)) {
     const adj = getHybridName(id);
-    if (adj) return adj[cfg.lang] || adj.tr;
+    const base = adj ? (adj[cfg.lang] || adj.tr) : '';
+    const desc = `${PAL[d.c][cfg.lang]} ${SHAPE[d.s][cfg.lang]}${d.p ? ', ' + PATT[d.p][cfg.lang] : ''}`;
+    return base ? `${base} · ${desc}` : desc;
   }
-  const d = dec(id);
   return cfg.lang === 'tr' ? `${PAL[d.c].tr} ${SHAPE[d.s].tr} (${PATT[d.p].tr})` : `${PAL[d.c].en} ${SHAPE[d.s].en}, ${PATT[d.p].en}`;
 };
 const rarityOf = v => NAMED[Number(v)] ? 2 : (dec(Number(v)).s === 2 ? 1.5 : 1);
@@ -2612,8 +2694,78 @@ const errors = [];
 window.addEventListener('error', e => { errors.push(String(e.message)); });
 
 /* ---------- state ---------- */
-let S = null, game = false, overlay = null, dirty = true, sel = null, tool = null, hover = null, prevOverlay = null;
+let S = null, game = false, overlay = null, dirty = true, beautyDirty = true, cachedBeauty = 0, visDirty = true, catFilter = 'all', sel = null, tool = null, hover = null, prevOverlay = null;
 let botAcc = 0, botDone = false, brushQueue = [];
+
+/* ---------- v2.3 Bahçıvan Defteri: lifetime counters + achievements, and the celebration card ----------
+   Own key (KEY_ACH); never touches the save S, the sim dice (rnd), scoring or the economy. Silent on ?auto, ?sim and Arena.quiet. */
+const KEY_ACH = 'arena.lale-bahcesi.ach';
+const ACH = [
+  { id: 'bloom1', test: L => L.blooms >= 1 },
+  { id: 'bloom100', test: L => L.blooms >= 100 },
+  { id: 'bred1', test: L => L.bred >= 1 },
+  { id: 'bred25', test: L => L.bred >= 25 },
+  { id: 'var10', test: L => L.maxVar >= 10 },
+  { id: 'var20', test: L => L.maxVar >= 20 },
+  { id: 'rare1', test: L => L.rare >= 1 },
+  { id: 'sold50', test: L => L.sold >= 50 },
+  { id: 'star3', test: L => L.star3 >= 1 },
+  { id: 'win1', test: L => L.wins >= 1 },
+  { id: 'daily1', test: L => L.dailies >= 1 }
+];
+let achData = null;
+function achLoad() {
+  if (achData) return achData;
+  const d = { L: { blooms: 0, bred: 0, maxVar: 0, rare: 0, sold: 0, star3: 0, wins: 0, dailies: 0, games: 0, fests: 0 }, got: {} };
+  const raw = load(KEY_ACH);
+  if (raw && typeof raw === 'object') {
+    if (raw.L && typeof raw.L === 'object') for (const k in d.L) d.L[k] = Math.max(0, safeInt(raw.L[k]));
+    if (raw.got && typeof raw.got === 'object') for (const a of ACH) if (typeof raw.got[a.id] === 'string') d.got[a.id] = raw.got[a.id].slice(0, 10);
+  }
+  return (achData = d);
+}
+const achCount = () => { const d = achLoad(); return ACH.filter(a => d.got[a.id]).length; };
+const achOn = () => !!S && !isQuiet() && !qs.has('sim');
+function achCheck(d) {
+  for (const a of ACH) {
+    if (d.got[a.id] || !a.test(d.L)) continue;
+    d.got[a.id] = new Date().toISOString().slice(0, 10);
+    pop('ach', T('achNew'), T('an_' + a.id));
+  }
+  store(KEY_ACH, d);
+}
+function achAdd(k, n = 1) { if (!achOn() || n <= 0) return; const d = achLoad(); d.L[k] += n; achCheck(d); }
+function achMax(k, v) { if (!achOn()) return; const d = achLoad(); if (v > d.L[k]) { d.L[k] = v; achCheck(d); } }
+
+// celebration card: queued, one at a time; petals + vibration only when motion/vibration are allowed
+let popQ = [], popBusy = false, popTimer = 0;
+function pop(kind, head, text) {
+  if (isQuiet()) return;
+  popQ.push({ kind, head, text });
+  if (!popBusy) popNext();
+}
+function popNext() {
+  const el = $('pop'), it = popQ.shift();
+  if (!el) { popQ = []; popBusy = false; return; }
+  if (!it) { popBusy = false; el.className = 'hidden'; el.textContent = ''; return; }
+  popBusy = true;
+  let petals = '';
+  if (!REDUCED) for (let i = 0; i < 9; i++) { const a = i / 9 * 6.2832; petals += `<i style="--i:${i};--dx:${Math.round(Math.cos(a) * 110)}px;--dy:${Math.round(Math.sin(a) * 60 - 20)}px"></i>`; }
+  el.className = 'hidden'; el.innerHTML = `<small>${esc(it.head)}</small><b>${esc(it.text)}</b>${petals}`;
+  void el.offsetWidth; // restart the entrance animation for back-to-back cards
+  el.className = 'k-' + it.kind + (REDUCED ? '' : ' show');
+  sfx(it.kind === 'ach' ? 'ach' : 'disc');
+  try { if (navigator.vibrate) navigator.vibrate(it.kind === 'ach' ? [60, 40, 60, 40, 120] : [40, 30, 40]); } catch (e) { /* unsupported */ }
+  clearTimeout(popTimer); popTimer = setTimeout(popNext, 2600);
+}
+// harvest combo: picks within 2.2 s of each other build a chain; the pick note climbs the scale and milestones get a toast
+let pickCombo = 0, pickAt = 0;
+function comboHit(n) {
+  if (isQuiet()) return;
+  const now = performance.now(), prev = now - pickAt < 2200 ? pickCombo : 0;
+  pickCombo = prev + n; pickAt = now;
+  if ([3, 6, 10, 15, 25].some(s => prev < s && pickCombo >= s)) toast(Tn('comboN', pickCombo), 'good');
+}
 const START_VARIETY = 0;
 function makeTiles(r = Math.random) {
   const a = [];
@@ -2659,6 +2811,9 @@ function discover(v) {
   if (S.discovered.length >= 20 && window.Arena && !FLAG.auto) Arena.award('lale-20', T('awAll'));
   toast(`${T('newVariety')} ${nameOf(v)}`, 'good');
   sfx('good');
+  if (achOn()) pop('disc', T('discHead'), nameOf(v));
+  achMax('maxVar', S.discovered.length);
+  if (NAMED[v]) achAdd('rare');
 }
 function breed(a, b) {
   const da = dec(a), db = dec(b);
@@ -2725,7 +2880,8 @@ function harvestAt(x, y, quiet = false) {
   S.stats.blooms++;
   S.coached = true;
   tl.pl.c = true;
-  if (!quiet) { sfx('pick'); markDirty(); }
+  achAdd('blooms');
+  if (!quiet) { comboHit(1); sfx('pick'); markDirty(); }
   return true;
 }
 /* ---------- batch brush tool (watering & harvest) ---------- */
@@ -2772,7 +2928,7 @@ function executeBrushQueue() {
     }
   }
   if (harvested > 0 || watered > 0) {
-    if (harvested > 0) sfx('pick');
+    if (harvested > 0) { comboHit(harvested); sfx('pick'); }
     if (watered > 0) sfx('water');
     markDirty();
     if (harvested && watered) toast(`${T('picked')} (${harvested}) · ${T('watered')} (${watered})`, 'good');
@@ -2797,13 +2953,24 @@ function cleanAt(x, y) {
 }
 function sellFlower(i) {
   const f = S.flowers.splice(i, 1)[0];
-  if (!f) return;
-  S.akce += sellPrice(f.v, f.q, true);
+  if (!f) return 0;
+  const gain = sellPrice(f.v, f.q, true);
+  S.akce += gain;
+  achAdd('sold');
+  return gain;
+}
+function sellFlowerByVariety(v) {
+  const id = Number(v);
+  const i = S.flowers.findIndex(f => f.v === id);
+  if (i < 0) return;
+  const gain = sellFlower(i);
+  sfx('coin'); toast(`${T('sold')} +${gain}`, 'good'); markDirty();
 }
 function sellAllFlowers() {
   if (!S.flowers.length) return;
   let sum = 0;
   for (const f of S.flowers) sum += sellPrice(f.v, f.q, true);
+  achAdd('sold', S.flowers.length);
   S.flowers = [];
   S.akce += sum; sfx('coin'); toast(`${T('sold')} +${sum}`, 'good'); markDirty();
 }
@@ -2813,6 +2980,14 @@ function sellBulb(v) {
   S.bulbs[v]--;
   if (!S.bulbs[v]) delete S.bulbs[v];
   sfx('coin');
+}
+function sellBulbAll(v) {
+  const n = S.bulbs[v] || 0;
+  if (!n) return;
+  const gain = sellPrice(Number(v), 0, false) * n;
+  S.akce += gain;
+  delete S.bulbs[v];
+  sfx('coin'); toast(`${T('sold')} +${gain}`, 'good'); markDirty();
 }
 function buyPack() {
   if (S.akce < PACK_PRICE) { toast(T('noMoney'), 'bad'); return false; }
@@ -2831,7 +3006,7 @@ function rotateSel(dir) {
 }
 
 /* ---------- simulation: days, growth, breeding, market, festival ---------- */
-function markDirty() { dirty = true; renderTile(); renderHUD(); if (overlay === 'bazaar') renderBazaar(); }
+function markDirty() { dirty = true; beautyDirty = true; renderTile(); renderHUD(); if (overlay === 'bazaar') renderBazaar(); }
 function fountainWater() {
   each((tl, x, y) => {
     if (tl.t !== T_BED) return;
@@ -2864,6 +3039,7 @@ function breedPass() {
         const child = breed(tl.pl.v, nt.pl.v);
         S.bulbs[child] = (S.bulbs[child] || 0) + 1;
         S.stats.bred++;
+        achAdd('bred');
         toast(`${T('newSeed')} ${nameOf(child)}`, 'info');
       }
     }
@@ -2893,7 +3069,7 @@ function frostPass() {
 function endDay() {
   frostPass(); fountainWater(); growth(); breedPass(); marketPass();
   S.day++;
-  dirty = true;
+  dirty = true; beautyDirty = true;
   if (S.day > SEASON_DAYS) { openFestival(); }
   renderHUD();
   saveGame();
@@ -3016,9 +3192,10 @@ function openFestival() {
   const stars = starsFor(b.score);
   const best = load(KEY_BEST) || { score: 0, stars: 0 };
   const record = b.score > best.score;
-  if (record) store(KEY_BEST, Object.assign({}, best, { score: b.score, stars }));
+  if (record && !isQuiet()) store(KEY_BEST, Object.assign({}, best, { score: b.score, stars }));
   S.lastFest = { season: S.season, score: b.score, stars, parts: b.parts, varieties: S.discovered.length, blooms: S.stats.blooms, akce: S.akce, record };
   if (stars === 3 && window.Arena && !FLAG.auto) Arena.award('lale-3stars', T('awStars'));
+  achAdd('fests'); if (stars === 3) achAdd('star3');
   // the jury's verdict feeds the economy: prize akçe, reputation (cut flowers sell higher per tier) and a gift bulb
   const jury = juryOf(S), tierBefore = repTier();
   const fav = jury.jurors.reduce((a, r) => (r.score > a.score ? r : a));
@@ -3061,6 +3238,7 @@ function endGame() {
   S.ended = true;
   const f = S.lastFest;
   S.won = f.stars === 3 && S.discovered.length >= 20;
+  achAdd('games'); if (S.won) achAdd('wins'); if (S.daily) achAdd('dailies');
   // arena-kit: the Sultan's festival badge, and the daily streak for the day this garden was seeded with
   S.arenaStreak = null;
   if (window.Arena && !FLAG.auto) {
@@ -3068,9 +3246,10 @@ function endGame() {
     const d = S.daily ? Arena.daily() : null;
     if (d && d.day === S.daily) { const r = d.complete(f.score); S.arenaStreak = { s: r.streak, b: r.best }; }
   }
-  const best = load(KEY_BEST) || { score: 0, stars: 0 };
-  store(KEY_BEST, { score: Math.max(best.score, f.score), stars: Math.max(best.stars || 0, f.stars), varieties: Math.max(best.varieties || 0, S.discovered.length) });
-  if (!FLAG.auto) { // local festival ledger: the 5 best finished games on this device
+  if (!isQuiet()) {
+    const best = load(KEY_BEST) || { score: 0, stars: 0 };
+    store(KEY_BEST, { score: Math.max(best.score, f.score), stars: Math.max(best.stars || 0, f.stars), varieties: Math.max(best.varieties || 0, S.discovered.length) });
+    // local festival ledger: the 5 best finished games on this device
     const led = load(KEY_LEDGER); const list = Array.isArray(led) ? led : [];
     list.push({ score: f.score, stars: f.stars, varieties: S.discovered.length, won: !!S.won, daily: S.daily || 0, at: new Date().toISOString().slice(0, 10) });
     list.sort((a, b2) => b2.score - a.score); store(KEY_LEDGER, list.slice(0, 5));
@@ -3080,7 +3259,7 @@ function endGame() {
 }
 
 /* ---------- save ---------- */
-function saveGame() { if (S) store(KEY_SAVE, S); }
+function saveGame() { if (S && !isQuiet()) store(KEY_SAVE, S); }
 
 /* ---------- three.js scene ---------- */
 // stil-3d: the canvas is transparent; the video's Bosphorus terrace plate (#gok3d) shows behind the floating garden
@@ -3162,10 +3341,18 @@ function roundedSlab(size, r, depth) {
   s.quadraticCurveTo(-e, -e, -h, -e);
   return new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 6 }).rotateX(-Math.PI / 2);
 }
-// walls, base and kiosk: rebuilt for each season
+// walls, base and kiosk: rebuilt only when season or sprite-ready state changes (disposing old geometries)
 const terraceGroup = new THREE.Group(); scene.add(terraceGroup);
+let terraceSeason = -1, terraceReady = null;
+function disposeGroupGeos(g) {
+  g.traverse(o => { if (o.isMesh && o.geometry) o.geometry.dispose(); });
+  while (g.children.length) g.remove(g.children[0]);
+}
 function buildTerrace() {
-  while (terraceGroup.children.length) terraceGroup.remove(terraceGroup.children[0]);
+  if (!S) return;
+  if (terraceSeason === S.season && terraceReady === ST.ready) return;
+  terraceSeason = S.season; terraceReady = ST.ready;
+  disposeGroupGeos(terraceGroup);
   const gs = GS[S.season - 1];
   // sandstone plinth under the marble terrace: the garden reads as a diorama floating on the Bosphorus
   const plinth = new THREE.Mesh(roundedSlab(gs + 1.6, 0.5, 0.6), M.plinth);
@@ -3409,8 +3596,8 @@ function sprPush(B, x, y, z, cell, h, face = 1, sway = 0, shadow = false, r = 1,
 function sprBegin() {
   if (!ST.ready) return;
   ST.chibi.n = 0; ST.juri.n = 0; ST.sh.count = 0;
-  // portrait phones keep the whole terrace in view, so the figures are drawn larger there (looks only)
-  ST.k = cam.aspect < 1 ? 1.8 : 1;
+  // portrait phones keep the whole terrace in view initially, so figures scale up at far zoom and relax when zoomed in
+  ST.k = cam.aspect < 1 ? 1 + 0.8 * smooth(16, Math.max(20, fitDist()), camDist) : 1;
 }
 function sprEnd() {
   if (!ST.ready) return;
@@ -3424,7 +3611,7 @@ function sprEnd() {
 const SPR_STAGE = [[4, 0.34], [5, 0.62], [3, 0.95]];
 function sprTulips(time) {
   const B = ST.lale; B.n = 0;
-  const o = unlockedOff(), e = N - o, k = cam.aspect < 1 ? 1.4 : 1;
+  const o = unlockedOff(), e = N - o, k = cam.aspect < 1 ? 1 + 0.4 * smooth(16, Math.max(20, fitDist()), camDist) : 1;
   for (let y = o; y < e; y++) for (let x = o; x < e; x++) {
     const tl = S.tiles[y * N + x], p = tl.pl;
     if (!p) continue;
@@ -3552,14 +3739,15 @@ sakin(() => {
     ST.sh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), ST.shMax);
     ST.sh.frustumCulled = false; ST.sh.count = 0; scene.add(ST.sh);
     for (const m of tulipMeshes) m.visible = false;
-    ST.ready = true;
+    ST.ready = true; visDirty = true;
     if (S) { rebuildDecor(); buildTerrace(); } // decor and kiosk as sprites (no extra world rebuild)
   }));
 });
 
 /* ---------- world rebuild (only when dirty) ---------- */
+const _col = new THREE.Color(), _dCol = new THREE.Color();
 function rebuildWorld() {
-  dirty = false;
+  dirty = false; visDirty = true;
   let nCurb = 0, nDecal = 0;
   const gBase = SEASON_GRASS[S.season - 1], dn = LOW ? 1 : 3;
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
@@ -3568,13 +3756,13 @@ function rebuildWorld() {
     // beds stand higher than paths and lawn; subtle height jitter breaks flat coplanar horizons
     const lift = tl.t === T_BED ? 1.9 : tl.t === T_PATH ? 1.08 : 0.96 + 0.08 * h;
     place(tileMesh, i, wx, 0, wz, on ? 1 : 0.0001, on ? lift : 1, on ? 1 : 0.0001);
-    // per-tile colour variation across grass, paths and soil beds
-    let col = gBase.clone().lerp(TC.grassPatch, h * 0.35).multiplyScalar(0.92 + 0.12 * (((x * 7 + y * 13) % 5) / 4));
-    if (tl.t === T_PATH) col = TC.path.clone().lerp(TC.pathStone, h * 0.45);
-    else if (tl.t === T_BED) col = TC.bed.clone().lerp(TC.bedWet, clamp(tl.w, 0, 1)).multiplyScalar(0.94 + 0.1 * h);
-    else if (tl.t === T_POOL) col = TC.pool;
-    else if (tl.t === T_FOUNTAIN || tl.t === T_KIOSK) col = TC.marble;
-    tileMesh.setColorAt(i, col);
+    // per-tile colour variation across grass, paths and soil beds (reusing scratch Color)
+    if (tl.t === T_PATH) _col.copy(TC.path).lerp(TC.pathStone, h * 0.45);
+    else if (tl.t === T_BED) _col.copy(TC.bed).lerp(TC.bedWet, clamp(tl.w, 0, 1)).multiplyScalar(0.94 + 0.1 * h);
+    else if (tl.t === T_POOL) _col.copy(TC.pool);
+    else if (tl.t === T_FOUNTAIN || tl.t === T_KIOSK) _col.copy(TC.marble);
+    else _col.copy(gBase).lerp(TC.grassPatch, h * 0.35).multiplyScalar(0.92 + 0.12 * (((x * 7 + y * 13) % 5) / 4));
+    tileMesh.setColorAt(i, _col);
     zemAttr.setX(i, ZEM_TYPE(tl.t));
     if (!on) continue;
     // path edges and raised-bed marble curbs along tile boundaries where surface type changes
@@ -3596,11 +3784,12 @@ function rebuildWorld() {
         const s1 = ((i * 31 + k * 53 + 11) % 29) / 29, s2 = ((i * 67 + k * 19 + 7) % 31) / 31;
         const ox = (s1 - 0.5) * 0.62, oz = (s2 - 0.5) * 0.62, sc = 0.65 + 0.75 * ((s1 + s2) * 0.5);
         place(decalMesh, nDecal, wx + ox, dy, wz + oz, sc, 1, sc * (0.8 + 0.4 * s1), s2 * Math.PI);
-        const dCol = tl.t === T_GRASS
-          ? (k === 1 ? TC.soilPatch.clone().lerp(gBase, 0.55) : gBase.clone().multiplyScalar(k === 0 ? 0.84 : 1.1))
-          : tl.t === T_PATH ? TC.pathStone.clone().multiplyScalar(0.92 + 0.14 * s1)
-          : col.clone().multiplyScalar(0.82 + 0.12 * s2);
-        decalMesh.setColorAt(nDecal++, dCol);
+        if (tl.t === T_GRASS) {
+          if (k === 1) _dCol.copy(TC.soilPatch).lerp(gBase, 0.55);
+          else _dCol.copy(gBase).multiplyScalar(k === 0 ? 0.84 : 1.1);
+        } else if (tl.t === T_PATH) _dCol.copy(TC.pathStone).multiplyScalar(0.92 + 0.14 * s1);
+        else _dCol.copy(_col).multiplyScalar(0.82 + 0.12 * s2);
+        decalMesh.setColorAt(nDecal++, _dCol);
       }
     }
   }
@@ -3613,7 +3802,7 @@ function rebuildWorld() {
   buildTerrace();
   renderTile();
 }
-function setupSeason() { dirty = true; buildTerrace(); }
+function setupSeason() { dirty = true; beautyDirty = true; buildTerrace(); }
 
 /* ---------- per-frame visuals ---------- */
 const wiltCol = new THREE.Color(0x6e5a48), stemDry = new THREE.Color(0x9ad46b), stemGreen = new THREE.Color(0x5f9a46);
@@ -3734,13 +3923,20 @@ function updateVisuals(time) {
 }
 
 /* ---------- camera ---------- */
-let yaw = -0.6, dist = 16;
+let yaw = -0.6, dist = 16, userZoomed = false, camDist = 16;
 const target = new THREE.Vector3();
+function fitDist() { return (GS[S ? S.season - 1 : 0] + 3) / (0.728 * Math.max(0.25, cam.aspect)); }
+function maxDist() { return Math.max(30, Math.ceil(cam.aspect < 1 ? fitDist() * 1.15 : 30)); }
+function setZoom(next) {
+  userZoomed = true;
+  dist = clamp(next, 9, maxDist());
+}
+function curDist() { return cam.aspect < 1 ? (userZoomed ? clamp(dist, 9, maxDist()) : Math.max(dist, fitDist())) : clamp(dist, 9, 30); }
 function updateCamera() {
   const pitch = 0.95;
-  // portrait screens: pull back until the whole terrace fits the width (vertical fov 40 degrees)
-  const fit = (GS[S ? S.season - 1 : 0] + 3) / (0.728 * cam.aspect);
-  const d = cam.aspect < 1 ? Math.max(dist, fit) : dist;
+  // portrait screens: pull back until the whole terrace fits initially; once the player pinches/scrolls, allow zooming in
+  const d = curDist();
+  camDist = d;
   scene.fog.near = d + 6; scene.fog.far = d + 70; // stil-3d: haze only beyond the terrace, also on a far phone camera
   cam.position.set(target.x + Math.sin(yaw) * Math.cos(pitch) * d, Math.sin(pitch) * d, target.z + Math.cos(yaw) * Math.cos(pitch) * d);
   cam.lookAt(target);
@@ -3751,11 +3947,18 @@ function resize() {
   if (FX) FX.setSize(w, h);
   cam.aspect = w / h;
   cam.updateProjectionMatrix();
+  camDist = curDist();
+  visDirty = true;
 }
 addEventListener('resize', resize);
-// toasts sit just under the HUD, whose height changes when it wraps to two rows on narrow screens
-{ const hud = $('hud'), setHudB = () => document.documentElement.style.setProperty('--hud-b', Math.round(hud.getBoundingClientRect().bottom) + 'px');
-  if (window.ResizeObserver) new ResizeObserver(setHudB).observe(hud); addEventListener('resize', setHudB); }
+// toasts and camera controls sit just under the HUD, whose height changes when it wraps to two rows on narrow screens
+const setHudB = () => {
+  const hud = $('hud');
+  if (!hud || hud.classList.contains('hidden')) return;
+  const b = Math.round(hud.getBoundingClientRect().bottom);
+  if (b > 0) document.documentElement.style.setProperty('--hud-b', b + 'px');
+};
+{ const hud = $('hud'); if (window.ResizeObserver) new ResizeObserver(setHudB).observe(hud); addEventListener('resize', setHudB); }
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
 function pickTile(px, py) {
@@ -3771,20 +3974,24 @@ hoverRing.position.y = 0.09; hoverRing.visible = false; scene.add(hoverRing);
 
 /* ---------- input ---------- */
 const ptrs = new Map();
-let drag = null, pinchD = 0;
+let drag = null, pinchD = 0, pinchA = 0;
 const cvs = $('gl');
+cvs.addEventListener('contextmenu', e => e.preventDefault());
 cvs.addEventListener('pointerdown', e => {
   audioInit();
   cvs.setPointerCapture(e.pointerId);
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (ptrs.size === 1) {
-    drag = { x: e.clientX, y: e.clientY, moved: 0, tile: pickTile(e.clientX, e.clientY) };
-    if (tool === 'brush') { brushQueue = []; updateBrushVisuals(); }
-    if (game && overlay === null && tool && drag.tile) applyTool(drag.tile);
+    const rotDrag = e.pointerType === 'mouse' && (e.button === 2 || !!(e.buttons & 2));
+    drag = { x: e.clientX, y: e.clientY, moved: 0, tile: rotDrag ? null : pickTile(e.clientX, e.clientY), rot: rotDrag };
+    if (!rotDrag && tool === 'brush') { brushQueue = []; updateBrushVisuals(); }
+    if (!rotDrag && game && overlay === null && tool && drag.tile) applyTool(drag.tile);
   } else if (ptrs.size === 2) {
     drag = null; // cancel single-finger tap/drag when pinch begins to avoid accidental tile select on lift
     if (tool === 'brush') { brushQueue = []; updateBrushVisuals(); }
-    const [a, b] = [...ptrs.values()]; pinchD = Math.hypot(a.x - b.x, a.y - b.y);
+    const [a, b] = [...ptrs.values()];
+    pinchD = Math.hypot(a.x - b.x, a.y - b.y);
+    pinchA = Math.atan2(b.y - a.y, b.x - a.x);
   }
 });
 cvs.addEventListener('pointermove', e => {
@@ -3797,20 +4004,29 @@ cvs.addEventListener('pointermove', e => {
   if (ptrs.size === 2) {
     drag = null;
     if (tool === 'brush') { brushQueue = []; updateBrushVisuals(); }
-    const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
-    if (pinchD > 0) dist = clamp(dist * pinchD / d, 9, 30);
-    pinchD = d; return;
+    const [a, b] = [...ptrs.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    const ang = Math.atan2(b.y - a.y, b.x - a.x);
+    if (pinchD > 1 && d > 1) setZoom(curDist() * pinchD / d);
+    if (pinchD > 24 && d > 24) {
+      let da = ang - pinchA;
+      if (da > Math.PI) da -= Math.PI * 2;
+      else if (da < -Math.PI) da += Math.PI * 2;
+      if (Math.abs(da) < 0.6) yaw -= da;
+    }
+    pinchD = d; pinchA = ang; return;
   }
   if (!drag) return;
   const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
   drag.moved += Math.abs(dx) + Math.abs(dy);
+  if (drag.rot) { yaw -= dx * 0.008; return; }
   if (tool && game && overlay === null) {
     const t = pickTile(e.clientX, e.clientY); setHover(t);
     if (t && (!drag.last || drag.last.x !== t.x || drag.last.y !== t.y)) { drag.last = t; applyTool(t); }
     return;
   }
   if (drag.moved > 4) {
-    const k = dist * 0.0017;
+    const k = camDist * 0.0017;
     target.x -= (Math.cos(yaw) * dx - Math.sin(yaw) * dy) * k;
     target.z -= (-Math.sin(yaw) * dx - Math.cos(yaw) * dy) * k;
     target.x = clamp(target.x, -N / 2, N / 2); target.z = clamp(target.z, -N / 2, N / 2);
@@ -3819,11 +4035,18 @@ cvs.addEventListener('pointermove', e => {
 function endPtr(e) {
   if (!ptrs.has(e.pointerId)) return;
   ptrs.delete(e.pointerId);
+  if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()];
+    pinchD = Math.hypot(a.x - b.x, a.y - b.y);
+    pinchA = Math.atan2(b.y - a.y, b.x - a.x);
+  }
   if (ptrs.size === 0 && drag) {
-    if (tool === 'brush' && game && overlay === null) {
-      executeBrushQueue();
-    } else if (drag.moved < 6 && game && overlay === null && !tool) {
-      selectTile(drag.tile);
+    if (!drag.rot) {
+      if (tool === 'brush' && game && overlay === null) {
+        executeBrushQueue();
+      } else if (drag.moved < 6 && game && overlay === null && !tool) {
+        selectTile(drag.tile);
+      }
     }
     drag = null;
   }
@@ -3831,7 +4054,7 @@ function endPtr(e) {
 cvs.addEventListener('pointerup', endPtr);
 cvs.addEventListener('pointercancel', endPtr);
 cvs.addEventListener('pointerleave', () => setHover(null));
-cvs.addEventListener('wheel', e => { e.preventDefault(); dist = clamp(dist + e.deltaY * 0.02, 9, 30); }, { passive: false });
+cvs.addEventListener('wheel', e => { e.preventDefault(); setZoom(curDist() + e.deltaY * 0.02); }, { passive: false });
 function setHover(t) {
   hover = t;
   if (!t || !game) { hoverRing.visible = false; return; }
@@ -3894,20 +4117,48 @@ function kindName(tl) {
   if (tl.d) return tl.d === 'cypress' ? T('toolCypress') : tl.d === 'plane' ? T('toolPlane') : tl.d === 'lantern' ? T('toolLantern') : T('toolBench');
   return T('kGrass');
 }
+let buildReady = false, buildLang = '';
+function syncBuildBar() {
+  const nav = $('build');
+  if (!buildReady) {
+    nav.innerHTML = TOOLS.map(t => `<button data-tool="${t}" aria-pressed="false"><span class="t-lbl"></span><small></small></button>`).join('');
+    buildReady = true;
+  }
+  const needText = buildLang !== cfg.lang;
+  if (needText) buildLang = cfg.lang;
+  for (const btn of nav.children) {
+    const t = btn.dataset.tool, on = tool === t;
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', String(on));
+    if (needText) {
+      btn.querySelector('.t-lbl').textContent = T('tool' + t[0].toUpperCase() + t.slice(1));
+      const sm = btn.querySelector('small');
+      if (COST[t]) sm.textContent = `${COST[t]} ${T('akAbbr')}`;
+      else sm.innerHTML = '&nbsp;';
+    }
+  }
+}
+const isAudioOn = () => cfg.master > 0 && (cfg.music > 0 || cfg.sfx > 0);
+function syncTitleQuick() {
+  const on = isAudioOn();
+  const ts = $('b-title-sound'); if (ts) { ts.classList.toggle('on', on); ts.setAttribute('aria-pressed', String(on)); }
+  const tl = $('b-title-lang'); if (tl) tl.textContent = cfg.lang === 'tr' ? 'TR' : 'EN';
+}
 function renderHUD() {
   if (!S) return;
   $('h-season').textContent = S.season;
   $('h-day').textContent = `${S.day}/${SEASON_DAYS}`;
   $('h-akce').textContent = S.akce;
   $('h-var').textContent = `${S.discovered.length}/20`;
-  $('h-beauty').textContent = beauty().score;
+  if (beautyDirty) { cachedBeauty = beauty().score; beautyDirty = false; }
+  $('h-beauty').textContent = cachedBeauty;
   $('b-speed').textContent = speed + 'x';
-  $('b-sound').classList.toggle('on', cfg.music > 0 || cfg.sfx > 0);
+  const sndOn = isAudioOn();
+  $('b-sound').classList.toggle('on', sndOn);
+  $('b-sound').setAttribute('aria-pressed', String(sndOn));
   $('b-lang').textContent = cfg.lang === 'tr' ? 'TR' : 'EN';
-  $('build').innerHTML = TOOLS.map(t => {
-    const cost = COST[t] ? `<small>${COST[t]} ${T('akAbbr')}</small>` : '<small>&nbsp;</small>';
-    return `<button data-tool="${t}" class="${tool === t ? 'on' : ''}" aria-pressed="${tool === t}">${T('tool' + t[0].toUpperCase() + t.slice(1))}${cost}</button>`;
-  }).join('');
+  syncTitleQuick();
+  syncBuildBar();
   renderCoach();
 }
 // one short hint until the first tulip is cut; hidden while a tile panel is open
@@ -3920,33 +4171,53 @@ function renderCoach() {
   el.classList.toggle('hidden', !key);
   if (key) el.textContent = T(key);
 }
+let lastTileSig = '', lastTileStructSig = '', lastTileX = -1, lastTileY = -1;
 function renderTile() {
   renderCoach();
   const panel = $('tile');
   if (!S || !sel || !game || overlay !== null) { // keep tile inspector and selection ring hidden while an overlay is open
     panel.classList.add('hidden');
     ringSel.visible = false;
+    lastTileSig = ''; lastTileStructSig = ''; lastTileX = -1; lastTileY = -1;
     $('build').classList.toggle('hidden', !game || overlay !== null);
     return;
   }
   $('build').classList.add('hidden');
   const tl = tileAt(sel.x, sel.y);
   ringSel.visible = true; ringSel.position.x = wxOf(sel.x); ringSel.position.z = wxOf(sel.y);
+  const wasHidden = panel.classList.contains('hidden');
   panel.classList.remove('hidden');
+  const moistPct = Math.round(tl.w * 100);
+  const opts = tl.t === T_BED && !tl.pl ? Object.keys(S.bulbs).filter(v => S.bulbs[v] > 0) : null;
+  const bulbSig = opts ? opts.map(v => `${v}:${S.bulbs[v]}`).join(',') : '';
+  const plantSig = tl.pl ? `${tl.pl.v}:${stageOf(tl.pl)}:${tl.pl.c ? 1 : 0}` : '';
+  const structSig = `${sel.x},${sel.y}|${S.season}|${cfg.lang}|${tl.t}|${tl.d}|${tl.r}|${tl.pe ? 1 : 0}|${plantSig}|${bulbSig}`;
+  const fullSig = `${structSig}|${moistPct}|${tl.w > 0.15 ? 1 : 0}`;
+  if (!wasHidden && fullSig === lastTileSig) return;
+  if (!wasHidden && structSig === lastTileStructSig) {
+    const mp = panel.querySelector('.moist-pill');
+    if (mp) {
+      mp.textContent = `💧 ${moistPct}%`;
+      mp.classList.toggle('ok', tl.w > 0.15);
+      mp.classList.toggle('dry', tl.w <= 0.15);
+      lastTileSig = fullSig;
+      return;
+    }
+  }
+  const prevChips = (sel.x === lastTileX && sel.y === lastTileY) ? panel.querySelector('.chips') : null;
+  const prevScroll = prevChips ? prevChips.scrollTop : 0;
   let html = `<div class="head"><b>${T('tile')} ${sel.x - unlockedOff() + 1}·${sel.y - unlockedOff() + 1}</b><span class="kind-tag">${kindName(tl)}</span><button data-act="close" class="tile-close-btn" aria-label="close">✕</button></div>`;
   if (tl.d) html += `<div class="row"><button data-act="rotate">${T('rotate')}</button></div>`;
   if (tl.t === T_BED && !tl.pl) {
-    const opts = Object.keys(S.bulbs).filter(v => S.bulbs[v] > 0);
-    const moistPct = Math.round(tl.w * 100);
     html += `<div class="soil-status"><span class="moist-pill ${tl.w > 0.15 ? 'ok' : 'dry'}">💧 ${moistPct}%</span><span class="muted">${T('empty')}</span><button data-act="water" class="empty-water-btn" title="${T('water')}">💧 ${T('water')}</button></div>`;
     html += opts.length ? `<div style="font-size:12.5px;font-weight:700;color:var(--ink-light);margin-top:2px;">${T('plantPick')}</div><div class="chips">` + opts.map(v => {
       const col = '#' + PAL[dec(Number(v)).c].col.toString(16).padStart(6, '0');
-      return `<button data-act="plant" data-v="${v}"><span class="bulb-dot" style="background:${col}"></span><span>${nameOf(Number(v))}</span><b class="chip-count">×${S.bulbs[v]}</b></button>`;
+      const nm = nameOf(Number(v));
+      return `<button data-act="plant" data-v="${v}" title="${esc(nm)}"><span class="bulb-dot" style="background:${col}"></span><span>${nm}</span><b class="chip-count">×${S.bulbs[v]}</b></button>`;
     }).join('') + '</div>' : `<div class="muted">${T('noBulbs')}</div>`;
   }
   if (tl.t === T_BED && tl.pl) {
     const p = tl.pl, st = stageOf(p);
-    const moistPct = Math.round(tl.w * 100);
     const col = '#' + PAL[dec(p.v).c].col.toString(16).padStart(6, '0');
     html += `<div class="flower-header"><span class="bulb-dot" style="background:${col}"></span><div class="flower-meta"><b>${nameOf(p.v)}</b><div class="stage-tag">🌱 ${T('stage' + st)}</div></div><span class="moist-pill ${tl.w > 0.15 ? 'ok' : 'dry'}">💧 ${moistPct}%</span></div>`;
     if (tl.pe) html += `<div class="aphid-alert">🐛 <b>${T('aphids')}</b></div>`;
@@ -3958,6 +4229,8 @@ function renderTile() {
     html += `</div>`;
   }
   panel.innerHTML = html;
+  if (prevScroll) { const nc = panel.querySelector('.chips'); if (nc) nc.scrollTop = prevScroll; }
+  lastTileSig = fullSig; lastTileStructSig = structSig; lastTileX = sel.x; lastTileY = sel.y;
 }
 function renderBazaar() {
   if (!S) return;
@@ -3967,11 +4240,26 @@ function renderBazaar() {
   h += `<div class="section-divider"><span>${T('bulbsTitle')}</span></div>`;
   h += bulbs.length ? bulbs.map(v => {
     const col = '#' + PAL[dec(Number(v)).c].col.toString(16).padStart(6, '0');
-    return `<div class="item"><div class="item-info"><span class="bulb-dot" style="background:${col}"></span><span>${nameOf(Number(v))} ×${S.bulbs[v]}</span> <small class="price-tag">${sellPrice(Number(v), 0, false)} ${T('akAbbr')}</small></div><button data-b="bulb" data-v="${v}">${T('sellOne')}</button></div>`;
+    const n = S.bulbs[v], unit = sellPrice(Number(v), 0, false);
+    return `<div class="item"><div class="item-info"><span class="bulb-dot" style="background:${col}"></span><span>${nameOf(Number(v))} ×${n}</span> <small class="price-tag">${unit} ${T('akAbbr')}</small></div><div class="item-acts"><button data-b="bulb" data-v="${v}">${T('sellOne')}</button>${n > 1 ? `<button data-b="bulball" data-v="${v}">${T('sellAll')} (+${unit * n})</button>` : ''}</div></div>`;
   }).join('') : `<div class="muted">${T('noBulbs')}</div>`;
   h += `<div class="section-divider"><span>${T('flowersTitle')}</span></div>`;
   const totalCutVal = S.flowers.reduce((acc, f) => acc + sellPrice(f.v, f.q, true), 0);
-  h += S.flowers.length ? `<div class="item"><div class="item-info"><img class="ico3" src="assets/3d/ui-demet.webp" alt="" draggable="false"><span>${S.flowers.length} × ${T('flowersTitle')}</span><small class="price-tag">+${totalCutVal} ${T('akAbbr')}</small></div><button data-b="sellall" class="primary">${T('sellAll')}</button></div>` : `<div class="muted">${T('flowersNone')}</div>`;
+  if (S.flowers.length) {
+    h += `<div class="item"><div class="item-info"><img class="ico3" src="assets/3d/ui-demet.webp" alt="" draggable="false"><span>${S.flowers.length} × ${T('flowersTitle')}</span><small class="price-tag">+${totalCutVal} ${T('akAbbr')}</small></div><button data-b="sellall" class="primary">${T('sellAll')}</button></div>`;
+    const flGroups = new Map();
+    for (const f of S.flowers) {
+      let g = flGroups.get(f.v);
+      if (!g) { g = { v: f.v, n: 0, firstPrice: sellPrice(f.v, f.q, true) }; flGroups.set(f.v, g); }
+      g.n++;
+    }
+    for (const g of flGroups.values()) {
+      const col = '#' + PAL[dec(g.v).c].col.toString(16).padStart(6, '0');
+      h += `<div class="item"><div class="item-info"><span class="bulb-dot" style="background:${col}"></span><span>${nameOf(g.v)} ×${g.n}</span> <small class="price-tag">${g.firstPrice} ${T('akAbbr')}</small></div><button data-b="flower" data-v="${g.v}">${T('sellOne')}</button></div>`;
+    }
+  } else {
+    h += `<div class="muted">${T('flowersNone')}</div>`;
+  }
   h += `<div class="section-divider"><span>${T('marketTitle')}</span></div>`;
   const top = S.discovered.slice().sort((a, b) => (S.market[b] ?? 1) - (S.market[a] ?? 1)).slice(0, 5);
   h += top.length ? top.map(v => {
@@ -3988,7 +4276,9 @@ function updateCodexBanner(v) {
   const hex2 = '#' + PAL[req.c2].col.toString(16).padStart(6, '0');
   const dot1 = `<span class="hint-dot" style="background:${hex1}"></span>`;
   const dot2 = `<span class="hint-dot" style="background:${hex2}"></span>`;
-  const targetName = nameOf(v);
+  const known = S && S.discovered.includes(v);
+  const d = dec(v);
+  const targetName = known ? nameOf(v) : `${NAMED[v] ? '★ ' + T('rareUnknown') : T('unknown')} (${SHAPE[d.s][cfg.lang]})`;
   const title = T('breedHintTitle');
   const el = $('cat-codex-text');
   if (el) el.innerHTML = `<b class="codex-highlight">${title}:</b> ${dot1} ${dot2} <b>${req.text}</b> <span class="codex-target">→ ${targetName}</span>`;
@@ -4000,11 +4290,20 @@ function resetCodexBanner() {
 function renderCat() {
   if (!S) return;
   $('cat-count').textContent = `${S.discovered.length}/90 · ${T('found')}`;
+  const fEl = $('cat-filters');
+  if (fEl) {
+    const defs = [['all', 'catAll'], ['found', 'catFound'], ['locked', 'catLocked'], ['rare', 'catRare']];
+    fEl.innerHTML = defs.map(([k, lk]) => `<button data-cf="${k}" class="${catFilter === k ? 'on' : ''}" aria-pressed="${catFilter === k}">${T(lk)}</button>`).join('');
+  }
   resetCodexBanner();
   let h = '';
   for (let v = 0; v < 90; v++) {
     const known = S.discovered.includes(v);
     const d = dec(v);
+    const rare = !!(NAMED[v] || d.s === 2 || d.p > 0);
+    if (catFilter === 'found' && !known) continue;
+    if (catFilter === 'locked' && known) continue;
+    if (catFilter === 'rare' && !rare) continue;
     if (known) {
       h += `<div class="card" data-v="${v}">${flowerSVG(v)}<b>${nameOf(v)}</b><small>${(NAMED[v] ? '★ ' : '') + PAL[d.c][cfg.lang] + ' · ' + SHAPE[d.s][cfg.lang]}</small></div>`;
     } else {
@@ -4014,7 +4313,7 @@ function renderCat() {
       const hintLabel = `${T('breedReq')}: ${req.text}`;
       h += `<div class="card unk" data-v="${v}" tabindex="0" role="button" aria-label="${T('unknown')} (${hintLabel})" title="${hintLabel}">
         ${flowerSVG(v)}
-        <b>${T('unknown')}</b>
+        <b>${NAMED[v] ? '★ ' : ''}${T('unknown')}</b>
         <small class="unk-shape-lbl">${SHAPE[d.s][cfg.lang]}</small>
         <div class="card-tip">
           <span class="tip-badge">🧬 ${T('breedReq')}</span>
@@ -4023,7 +4322,7 @@ function renderCat() {
       </div>`;
     }
   }
-  $('cat-body').innerHTML = h;
+  $('cat-body').innerHTML = h || `<div class="muted" style="grid-column:1/-1;text-align:center;padding:20px 8px;">${T('catEmpty')}</div>`;
 }
 function renderFest() {
   const f = S.lastFest;
@@ -4048,7 +4347,7 @@ function renderFest() {
       <div><span>${T('statBred')}</span><b>${S.stats.bred}</b></div>
     </div>
     ${f.jury ? renderJury(f.jury) : ''}
-    <div class="btns"><button class="primary" id="b-fest-next">${last ? (S.endless ? T('endlessBtn') : T('stars')) : T('nextSeason')}</button></div>`;
+    <div class="btns"><button class="primary" id="b-fest-next">${last ? (S.endless ? T('endlessBtn') : T('results')) : T('nextSeason')}</button></div>`;
   $('b-fest-next').onclick = () => afterBreak(() => { if (overlay === 'fest') festContinue(); });
 }
 function renderJury(j) {
@@ -4084,16 +4383,16 @@ function renderEnd() {
       <div><span>${T('statBlooms')}</span><b>${S.stats.blooms}</b></div>
       <div><span>${T('statBred')}</span><b>${S.stats.bred}</b></div>
     </div>
-    <p class="muted" style="margin:6px 0;">🏆 ${T('best')}: <b>${best.score ?? 0}</b></p>
+    <p class="muted" style="margin:6px 0;">🏆 ${T('best')}: <b>${safeInt(best.score)}</b></p>
     ${S.arenaStreak ? `<p class="muted" style="margin:6px 0;">${T('daily')} · ${T('dailyLine').replace('{s}', S.arenaStreak.s).replace('{b}', S.arenaStreak.b)}</p>` : ''}
     <div class="btns">
       <button class="primary" id="b-end-again">${T('again')}</button>
       <button id="b-end-endless">${T('endlessBtn')}</button>
       <button id="b-end-menu">${T('mainMenu')}</button>
     </div>
-    ${window.Arena ? `<div class="btns"><button id="b-end-share">${T('share')}</button><button id="b-end-other" data-href="https://furkiozknn.github.io/${arenaOther()}/">${T('anotherGame')}</button></div>` : ''}`;
+    ${window.Arena ? `<div class="btns"><button id="b-end-share">${T('share')}</button>${!Arena.portal || Arena.portal.name === 'none' ? `<button id="b-end-other" data-href="https://furkiozknn.github.io/${arenaOther()}/">${T('anotherGame')}</button>` : ''}</div>` : ''}`;
   $('b-end-again').onclick = () => afterBreak(() => newGame());
-  $('b-end-endless').onclick = () => afterBreak(() => { S.endless = true; saveGame(); show(null); });
+  $('b-end-endless').onclick = () => afterBreak(() => { S.endless = true; S.day = 1; S.clock = 0; S.stats.blooms = 0; S.mania = null; setupSeason(); toast(T('endless'), 'info'); saveGame(); show(null); });
   $('b-end-menu').onclick = () => afterBreak(() => toTitle());
   const ot = $('b-end-other'); if (ot) ot.onclick = () => window.open(ot.dataset.href, '_blank', 'noopener');
   const sh = $('b-end-share');
@@ -4105,17 +4404,33 @@ const arenaOther = () => { const g = Arena.games.filter(x => x !== 'lale-bahcesi
 function renderTitle() {
   $('b-news').textContent = VERSION + ' · ' + VERSION_DATE[cfg.lang === 'en' ? 'en' : 'tr'] + ' · ' + T('newsShort');
   const best = load(KEY_BEST);
-  $('title-best').innerHTML = best ? `<span>🏆 ${T('best')}: <b>${best.score}</b> · ${best.stars}★${best.varieties ? ' · ' + best.varieties + ' ' + T('varieties').toLowerCase() : ''}</span>` : `<span>${T('bestNone')}</span>`;
+  const bScore = best ? safeInt(best.score) : 0, bStars = best ? safeInt(best.stars) : 0, bVar = best ? safeInt(best.varieties) : 0;
+  const an = achCount(), anTxt = an ? ` · 🏅 ${an}/${ACH.length}` : '';
+  $('title-best').innerHTML = best ? `<span>🏆 ${T('best')}: <b>${bScore}</b> · ${bStars}★${bVar ? ' · ' + bVar + ' ' + T('varieties').toLowerCase() : ''}${anTxt}</span>` : `<span>${T('bestNone')}${anTxt}</span>`;
   const sv = load(KEY_SAVE);
   // an ended game stays continuable once the player chose the endless garden on the end screen
   $('b-cont').classList.toggle('hidden', !sv || (sv.ended && !sv.endless));
+  const hub = $('b-hub');
+  if (hub) hub.classList.toggle('hidden', !!(window.Arena && Arena.portal && Arena.portal.name !== 'none'));
   const db = $('b-daily');
   if (window.Arena) { const d = Arena.daily(); db.classList.remove('hidden'); db.textContent = `${T('daily')} · ${d.done ? T('dailyDone') + ' · ' : ''}${T('dailyLine').replace('{s}', d.streak).replace('{b}', d.best)}`; }
+  syncTitleQuick();
+}
+function renderAch() {
+  const d = achLoad(), L = d.L;
+  $('ach-head').textContent = `${T('achTitle')} · ${achCount()}/${ACH.length}`;
+  $('ach-stats').innerHTML = [['s_games', L.games], ['s_blooms', L.blooms], ['s_bred', L.bred], ['s_var', L.maxVar], ['s_sold', L.sold], ['s_fests', L.fests]]
+    .map(([k, v]) => `<li><span>${T(k)}</span><b>${safeInt(v)}</b></li>`).join('');
+  $('ach-list').innerHTML = ACH.map(a => {
+    const at = d.got[a.id];
+    return `<li class="${at ? 'done' : 'lock muted'}"><span><b>${at ? '🏅' : '🔒'} ${T('an_' + a.id)}</b><small>${T('ad_' + a.id)}</small></span><span class="muted">${at ? esc(at) : ''}</span></li>`;
+  }).join('');
 }
 function renderNews() {
   const L = cfg.lang === 'en' ? 'en' : 'tr';
   const led = load(KEY_LEDGER), list = Array.isArray(led) ? led : [];
-  $('ledger-list').innerHTML = list.length ? list.map((e, i) => `<li><span>${i + 1}. <b>${e.score}</b> · ${e.stars}★ · ${e.varieties}/20${e.won ? ' · ' + T('ledgerWin') : ''}${e.daily ? ' · ' + T('ledgerDaily') : ''}</span><span class="muted">${e.at || ''}</span></li>`).join('') : `<li class="muted">${T('ledgerNone')}</li>`;
+  $('ledger-list').innerHTML = list.length ? list.map((e, i) => `<li><span>${i + 1}. <b>${safeInt(e && e.score)}</b> · ${safeInt(e && e.stars)}★ · ${safeInt(e && e.varieties)}/20${e && e.won ? ' · ' + T('ledgerWin') : ''}${e && e.daily ? ' · ' + T('ledgerDaily') : ''}</span><span class="muted">${esc(String((e && e.at) || '').slice(0, 16))}</span></li>`).join('') : `<li class="muted">${T('ledgerNone')}</li>`;
+  renderAch();
   $('news-ver').textContent = VERSION + ' · ' + VERSION_DATE[L];
   $('news-list').innerHTML = STR[L].news.map(t => `<li>${t}</li>`).join('');
 }
@@ -4129,6 +4444,10 @@ function applyI18n() {
   if (window.Arena) Arena.lang(cfg.lang);
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = T(el.dataset.t); });
   $('b-lang').textContent = cfg.lang === 'tr' ? 'TR' : 'EN';
+  const rl = $('b-rot-l'), rr = $('b-rot-r');
+  if (rl) { rl.setAttribute('aria-label', T('rotCamL')); rl.title = T('rotCamL') + ' (←)'; }
+  if (rr) { rr.setAttribute('aria-label', T('rotCamR')); rr.title = T('rotCamR') + ' (→)'; }
+  syncTitleQuick();
 }
 function renderAll() {
   applyI18n(); renderHUD(); renderTile();
@@ -4158,12 +4477,13 @@ function toast(msg, kind = 'info') {
 let speed = 1;
 const SCREENS = ['title', 'settings', 'pause', 'cat', 'bazaar', 'fest', 'end', 'news'];
 function show(name) {
-  overlay = name;
+  overlay = name; visDirty = true;
   if (name !== null) { brushQueue = []; updateBrushVisuals(); }
   for (const s of SCREENS) $('scr-' + s).classList.toggle('hidden', s !== name);
   $('hud').classList.toggle('hidden', !game);
   $('b-pause').classList.toggle('on', name === 'pause');
   $('build').classList.toggle('hidden', !game || name !== null || !!sel);
+  const cc = $('cam-ctl'); if (cc) cc.classList.toggle('hidden', !game || name !== null);
   renderTile();
   if (name === 'title') renderTitle();
   if (name === 'news') renderNews();
@@ -4171,10 +4491,11 @@ function show(name) {
   if (name === 'bazaar') renderBazaar();
   if (name === 'settings') syncSettings();
   renderHUD();
+  if (game) setHudB();
 }
 function toTitle() { game = false; show('title'); }
 function newGame(daily) { if (glFail) return;
-  S = newState(); sel = null; tool = null; brushQueue = []; updateBrushVisuals();
+  S = newState(); sel = null; tool = null; userZoomed = false; dist = 16; camDist = curDist(); brushQueue = []; updateBrushVisuals();
   if (daily) { // daily challenge: the day's seed lays the soil, picks the six starting bulbs and drives the sim dice
     S.seed = daily.seed; S.daily = daily.day; S.tiles = makeTiles(rnd); S.bulbs = { [Math.floor(rnd() * 8) * 9]: 6 };
   }
@@ -4185,12 +4506,13 @@ function newGame(daily) { if (glFail) return;
 function continueGame() { if (glFail) return;
   const s = load(KEY_SAVE);
   if (!s || (s.ended && !s.endless)) return newGame();
-  S = s; sel = null; tool = null; brushQueue = []; updateBrushVisuals(); game = true;
+  S = s; sel = null; tool = null; userZoomed = false; dist = 16; camDist = curDist(); brushQueue = []; updateBrushVisuals(); game = true;
   if (typeof S.rep !== 'number') S.rep = 0;   // saves from before the jury have no reputation yet
   if (!S.hybrids) S.hybrids = {};
   setupSeason();
   // a save taken while the festival screen was open goes back to that screen, so the reward is not paid twice
   if (S.festPending && S.lastFest && S.lastFest.jury) { renderFest(); show('fest'); } else show(null);
+  achMax('maxVar', S.discovered.length); // a garden saved before the notebook existed still counts
 }
 function togglePause() {
   if (!game) return;
@@ -4237,7 +4559,11 @@ function noise(t, dur, freq) {
   src.connect(f).connect(g).connect(sfxBus); src.start(t, Math.random() * 0.3); src.stop(t + dur + 0.05);
 }
 function scheduleMusic() {
-  if (!ac) return;
+  if (!ac || ac.state !== 'running' || document.hidden || cfg.master <= 0 || cfg.music <= 0) {
+    if (ac) nextNote = Math.max(nextNote, ac.currentTime + 0.1);
+    return;
+  }
+  if (nextNote < ac.currentTime - 0.5) nextNote = ac.currentTime + 0.05;
   while (nextNote < ac.currentTime + 0.5) {
     deg = clamp(deg + [-2, -1, -1, 0, 1, 1, 2][Math.floor(Math.random() * 7)], 0, 13);
     const midi = 62 + SCALE[deg % 7] + 12 * Math.floor(deg / 7);
@@ -4250,13 +4576,15 @@ function scheduleMusic() {
   }
 }
 function sfx(k) {
-  if (!ac) return;
+  if (!ac || ac.state !== 'running' || cfg.master <= 0 || cfg.sfx <= 0) return;
   const t = ac.currentTime;
   switch (k) {
     case 'plant': note(330, t, 'triangle', 0.25, 0.25, sfxBus); note(440, t + 0.05, 'triangle', 0.2, 0.15, sfxBus); break;
     case 'water': noise(t, 0.35, 1800); break;
     case 'dig': noise(t, 0.2, 600); break;
-    case 'pick': note(880, t, 'sine', 0.2, 0.18, sfxBus); break;
+    case 'pick': note(880 * Math.pow(2, SCALE[Math.min(Math.max(pickCombo - 1, 0), 6)] / 12), t, 'sine', 0.2, 0.18, sfxBus); break; // a lone pick (combo 1) keeps the old 880 Hz
+    case 'disc': [587, 740, 880, 1175].forEach((f, i) => note(f, t + i * 0.07, 'triangle', 0.22, 0.18, sfxBus)); break;
+    case 'ach': [523, 659, 784, 1046].forEach((f, i) => note(f, t + i * 0.09, 'sine', 0.3, 0.2, sfxBus)); note(2093, t + 0.4, 'sine', 0.35, 0.08, sfxBus); break;
     case 'coin': note(1320, t, 'triangle', 0.12, 0.2, sfxBus); note(1760, t + 0.07, 'triangle', 0.16, 0.2, sfxBus); break;
     case 'click': note(900, t, 'square', 0.05, 0.06, sfxBus); break;
     case 'good': note(660, t, 'triangle', 0.15, 0.2, sfxBus); note(990, t + 0.08, 'triangle', 0.2, 0.2, sfxBus); break;
@@ -4264,8 +4592,9 @@ function sfx(k) {
     case 'fest': [523, 659, 784, 1046, 1318].forEach((f, i) => note(f, t + i * 0.12, 'triangle', 0.3, 0.2, sfxBus)); break;
   }
 }
-function toggleMusic() { cfg.music > 0 ? (cfg.mPrev = cfg.music, cfg.music = 0) : (cfg.music = cfg.mPrev || 0.6); applyVolumes(); saveCfg(); renderHUD(); }
-function toggleSfx() { cfg.sfx > 0 ? (cfg.sPrev = cfg.sfx, cfg.sfx = 0) : (cfg.sfx = cfg.sPrev || 0.8); applyVolumes(); saveCfg(); renderHUD(); }
+function toggleMusic() { cfg.music > 0 ? (cfg.mPrev = cfg.music, cfg.music = 0) : (cfg.music = cfg.mPrev || 0.6); applyVolumes(); saveCfg(); renderHUD(); syncTitleQuick(); }
+function toggleSfx() { cfg.sfx > 0 ? (cfg.sPrev = cfg.sfx, cfg.sfx = 0) : (cfg.sfx = cfg.sPrev || 0.8); applyVolumes(); saveCfg(); renderHUD(); syncTitleQuick(); }
+function toggleAudioAll() { audioInit(); if (isAudioOn()) { cfg.mPrev = cfg.music || cfg.mPrev; cfg.sPrev = cfg.sfx || cfg.sPrev; cfg.music = 0; cfg.sfx = 0; } else { if (cfg.master <= 0) cfg.master = 0.8; cfg.music = cfg.music || cfg.mPrev || 0.6; cfg.sfx = cfg.sfx || cfg.sPrev || 0.8; } applyVolumes(); saveCfg(); renderHUD(); syncTitleQuick(); }
 function setLang(l) { cfg.lang = l; saveCfg(); renderAll(); }
 function toggleFull() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
 
@@ -4289,11 +4618,15 @@ $('b-cat').onclick = () => { if (overlay === null) show('cat'); };
 $('b-bazaar').onclick = () => { if (overlay === null) show('bazaar'); };
 $('b-cat-close').onclick = () => show(null);
 $('b-baz-close').onclick = () => show(null);
-$('b-sound').onclick = () => { audioInit(); if (cfg.music > 0 || cfg.sfx > 0) { cfg.mPrev = cfg.music || cfg.mPrev; cfg.sPrev = cfg.sfx || cfg.sPrev; cfg.music = 0; cfg.sfx = 0; } else { cfg.music = cfg.mPrev || 0.6; cfg.sfx = cfg.sPrev || 0.8; } applyVolumes(); saveCfg(); renderHUD(); };
+$('b-sound').onclick = toggleAudioAll;
 $('b-lang').onclick = () => setLang(cfg.lang === 'tr' ? 'en' : 'tr');
-$('s-master').oninput = e => { cfg.master = +e.target.value; applyVolumes(); saveCfg(); };
-$('s-music').oninput = e => { cfg.music = +e.target.value; applyVolumes(); saveCfg(); };
-$('s-sfx').oninput = e => { cfg.sfx = +e.target.value; applyVolumes(); saveCfg(); };
+if ($('b-title-sound')) $('b-title-sound').onclick = toggleAudioAll;
+if ($('b-title-lang')) $('b-title-lang').onclick = () => setLang(cfg.lang === 'tr' ? 'en' : 'tr');
+if ($('b-rot-l')) $('b-rot-l').onclick = () => { yaw -= 0.45; };
+if ($('b-rot-r')) $('b-rot-r').onclick = () => { yaw += 0.45; };
+$('s-master').oninput = e => { cfg.master = +e.target.value; applyVolumes(); saveCfg(); syncTitleQuick(); };
+$('s-music').oninput = e => { cfg.music = +e.target.value; applyVolumes(); saveCfg(); syncTitleQuick(); };
+$('s-sfx').oninput = e => { cfg.sfx = +e.target.value; applyVolumes(); saveCfg(); syncTitleQuick(); };
 $('s-tr').onclick = () => setLang('tr');
 $('s-en').onclick = () => setLang('en');
 $('s-low').onclick = () => { cfg.quality = 'low'; saveCfg(); syncSettings(); toast(T('qLowNote'), 'info'); };
@@ -4323,8 +4656,15 @@ $('baz-body').addEventListener('click', e => {
   const k = b.dataset.b;
   if (k === 'pack') buyPack();
   if (k === 'bulb') sellBulb(b.dataset.v);
+  if (k === 'bulball') sellBulbAll(b.dataset.v);
+  if (k === 'flower') sellFlowerByVariety(b.dataset.v);
   if (k === 'sellall') sellAllFlowers();
   renderBazaar(); renderHUD();
+});
+if ($('cat-filters')) $('cat-filters').addEventListener('click', e => {
+  const b = e.target.closest('button[data-cf]'); if (!b) return;
+  catFilter = b.dataset.cf;
+  renderCat();
 });
 $('cat-body').addEventListener('click', e => {
   const card = e.target.closest('.card.unk');
@@ -4368,8 +4708,8 @@ addEventListener('keydown', e => {
   else if (k === 'e' && game && overlay === null) rotateSel(1);
   else if (k === 'arrowleft') yaw -= 0.15;
   else if (k === 'arrowright') yaw += 0.15;
-  else if (k === 'arrowup') dist = clamp(dist - 1, 9, 30);
-  else if (k === 'arrowdown') dist = clamp(dist + 1, 9, 30);
+  else if (k === 'arrowup') setZoom(curDist() - 1);
+  else if (k === 'arrowdown') setZoom(curDist() + 1);
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
 // arena-kit: the frame loop already stops the garden while the tab is hidden; the music follows the player's
@@ -4450,7 +4790,7 @@ function frame(now) {
   if (game && S && !document.hidden) simulate(overlay === null ? dt * speed : 0);
   if (game && S) {
     if (dirty) rebuildWorld();
-    updateVisuals(time);
+    if (overlay !== 'pause' || visDirty) { updateVisuals(time); visDirty = false; }
     if (sel && !tileAt(sel.x, sel.y)) sel = null;
   }
   updateCamera();
