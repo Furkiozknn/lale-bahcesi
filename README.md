@@ -67,6 +67,7 @@
 
 - **Hybrid breeding:** Two blooming tulips on neighbouring tiles can breed a hybrid seed; new varieties go into the catalogue (`C`), which can be filtered by All, Found, Locked or Rare.
 - **Bazaar & tulip mania:** Sell bulbs (one by one or all at once) and cut flowers (individually or all at once) at the bazaar (`B`) and buy bulb packs there. Prices rise and crash, especially during a tulip mania.
+- **Gardener's Notebook & feedback:** 11 achievements and lifetime stats are kept on this device (title screen → the "What's new" button; stored under `arena.lale-bahcesi.ach`). Discovering a variety or unlocking an achievement shows a celebration card with a jingle and vibration (petals and motion are dropped under reduced motion), and quick successive harvests build a combo whose pick note climbs the scale.
 - **Garden construction:** Build paths, beds, a pool with turtles, cypress and plane trees, lanterns and benches from the build bar; the erase tool removes them.
 - **Pests & weather:** Aphids can appear on a tulip (clean them from the tile panel), and a frost warning comes the day before a frost that can damage young bulbs.
 - **Scoring & seasons:** Each season lasts 30 days and ends with a festival scored on variety, colour harmony, fountain symmetry and decoration. The garden grows at the start of each new season (from 10x10 to 16x16 tiles).

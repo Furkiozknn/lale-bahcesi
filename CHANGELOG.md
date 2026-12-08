@@ -1,5 +1,14 @@
 # Değişiklik günlüğü
 
+## v2.3 · Aralık 2026
+
+Yenilikler
+- **Bahçıvan Defteri:** 11 başarım (ilk hasat, 100 lale, ilk melez, 25 melez, 10/20 çeşit, nadir lale, 50 çiçek satışı, 3 yıldız, Sultan’ın şenliği, günün bahçesi) ve yaşam boyu istatistikler. “Yenilikler” penceresinde listelenir, ana menüde 🏅 sayacı görünür. Kayıt anahtarı `arena.lale-bahcesi.ach`; oyun kaydına dokunmaz.
+- **Kutlama kartı:** Yeni çeşit keşfinde ve başarım açılınca ekranda kart, melodi ve (açıksa) titreşim; hareketi azalt açıkken yaprak/ölçek animasyonu kapanır.
+- **Hasat kombosu:** 2,2 sn içinde art arda hasatta nota gamda yükselir; 3, 6, 10, 15, 25. hasatta “Kombo ×N” bildirimi çıkar.
+
+Değişmeyenler: oyun dengesi, puanlama, simülasyon zarları (`rnd`), bulmaca/melezleme olasılıkları ve mevcut localStorage anahtarları. `?auto`, `?sim` ve sessiz kipte yeni kayıt/efekt yok.
+
 ## v2.2 · Aralık 2026
 
 Yenilikler

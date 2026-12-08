@@ -1962,6 +1962,26 @@ h2 {
 .toast.info { border-color: var(--line-gold); color: var(--ink); }
 @keyframes toastIn { from { opacity: 0; transform: translateY(-8px) scale(0.96); } to { opacity: 1; transform: none; } }
 
+/* v2.3: celebration card (new variety / achievement). Never takes pointer events; entrance-only animation, so a
+   reduced-motion override can never leave it invisible (JS hides it on a timer). */
+#pop {
+  position: fixed; left: 50%; top: 28vh; transform: translateX(-50%); z-index: 26;
+  width: min(88vw, 340px); box-sizing: border-box; padding: 12px 18px; text-align: center; pointer-events: none;
+  border-radius: 18px; background: rgba(255, 249, 240, 0.98); color: var(--ink);
+  border: 2px solid var(--gold); box-shadow: var(--shadow-md), 0 0 0 4px rgba(244, 195, 75, 0.28);
+}
+#pop.k-disc { border-color: var(--accent); box-shadow: var(--shadow-md), 0 0 0 4px rgba(190, 24, 93, 0.16); }
+#pop small { display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-dark); }
+#pop.k-disc small { color: var(--accent); }
+#pop b { display: block; margin-top: 2px; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
+#pop.show { animation: popIn 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
+#pop i { position: absolute; left: 50%; top: 50%; width: 8px; height: 12px; margin: -6px 0 0 -4px; border-radius: 60% 40% 60% 40%; background: var(--accent); opacity: 0; animation: popPetal 0.9s ease-out calc(var(--i) * 30ms) both; }
+#pop i:nth-child(3n) { background: var(--gold); }
+@keyframes popIn { from { opacity: 0; transform: translateX(-50%) translateY(-12px) scale(0.8); } to { opacity: 1; transform: translateX(-50%); } }
+@keyframes popPetal { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(200deg); } }
+.ach li.lock { border-style: dashed; }
+.ach li small { display: block; font-weight: 400; }
+
 #debug {
   position: fixed;
   left: 8px;
@@ -2250,6 +2270,7 @@ button.primary { box-shadow: inset 0 2px 0 rgba(255, 210, 225, 0.45), inset 0 -3
 </header>
 
 <div id="toasts" role="status" aria-live="polite"></div>
+<div id="pop" class="hidden" role="status" aria-live="polite"></div>
 <div id="tile" class="glass hidden" role="dialog"></div>
 <div id="coach" class="coach glass hidden" role="status"></div>
 <div id="cam-ctl" class="hidden" role="group" aria-label="Camera">
@@ -2295,6 +2316,9 @@ button.primary { box-shadow: inset 0 2px 0 rgba(255, 210, 225, 0.45), inset 0 -3
     <h2 data-t="newsTitle"></h2>
     <h3 data-t="ledgerTitle" style="margin:4px 0"></h3>
     <ul class="ledger" id="ledger-list"></ul>
+    <h3 id="ach-head" style="margin:4px 0"></h3>
+    <ul class="ledger" id="ach-stats"></ul>
+    <ul class="ledger ach" id="ach-list"></ul>
     <h3 id="news-ver" style="margin:4px 0"></h3>
     <ul class="news-list" id="news-list"></ul>
     <div class="btns"><button id="b-news-close" data-t="back"></button></div>
@@ -2478,7 +2502,15 @@ const STR = {
     shareLine: '{n} puan · {st}★ · {v}/20 çeşit', awWin: 'Lale Bahçesi: Sultan’ın şenliği', awStars: 'Lale Bahçesi: üç yıldızlı şenlik', awAll: 'Lale Bahçesi: 20 çeşit',
     allGames: 'Diğer oyunlar', newsTitle: 'Yenilikler ve defter', newsShort: 'Yenilikler', ledgerTitle: 'Şenlik defteri (en iyi 5)', ledgerNone: 'Henüz kayıt yok: bir oyunu bitirince buraya yazılır.', ledgerWin: 'Sultan’ın şenliği', ledgerDaily: 'günün bahçesi',
     rareUnknown: 'Nadir Saray Lalesi', catAll: 'Tümü', catFound: 'Keşfedilen', catLocked: 'Kilitli', catRare: 'Nadir', catEmpty: 'Bu filtrede çeşit yok.', rotCamL: 'Kamerayı sola döndür', rotCamR: 'Kamerayı sağa döndür',
-    news: ['Dikey telefonda yakınlaştırma açıldı; iki parmakla döndürme ve ↺/↻ kamera düğmeleri eklendi.', 'Katalogda Tümü / Keşfedilen / Kilitli / Nadir filtreleri; kilitli nadir lale adları artık gizli.', 'Bazarda tekil çiçek satışı ve toplu soğan satışı; ana menüde hızlı ses/dil düğmeleri.', 'Düzeltmeler: Sonsuz bahçe gün sayacı, melez ad ayrımı, teras GPU bellek sızıntısı ve ?auto kayıt koruması.']
+    achTitle: 'Bahçıvan Defteri', achNew: 'Yeni başarım', discHead: 'Yeni çeşit!', comboN: 'Kombo ×{n}',
+    s_games: 'Bitirilen bahçe', s_blooms: 'Hasat edilen lale', s_bred: 'Yetişen melez', s_var: 'Tek bahçede en çok çeşit', s_sold: 'Satılan çiçek', s_fests: 'Katıldığın şenlik',
+    an_bloom1: 'İlk Hasat', ad_bloom1: 'İlk lalenizi kesin.', an_bloom100: 'Yüz Lale', ad_bloom100: 'Toplam 100 lale hasat edin.',
+    an_bred1: 'İlk Melez', ad_bred1: 'İlk melez fideyi yetiştirin.', an_bred25: 'Melez Ustası', ad_bred25: 'Toplam 25 melez fide yetiştirin.',
+    an_var10: 'On Çeşit', ad_var10: 'Tek bahçede 10 çeşit keşfedin.', an_var20: 'Yirmi Çeşit', ad_var20: 'Tek bahçede 20 çeşit keşfedin.',
+    an_rare1: 'Saray Lalesi', ad_rare1: 'İsimli bir nadir lale keşfedin.', an_sold50: 'Bazar Esnafı', ad_sold50: 'Toplam 50 çiçek satın.',
+    an_star3: 'Üç Yıldız', ad_star3: 'Bir şenlikte 3 yıldız alın.', an_win1: 'Sultan’ın Şenliği', ad_win1: 'Sultan’ın şenliğini kazanın.',
+    an_daily1: 'Günün Bahçıvanı', ad_daily1: 'Günün Meydan Okuması bahçesini bitirin.',
+    news: ['Bahçıvan Defteri: 11 başarım ve yaşam boyu istatistikler (bu pencerenin ortasında; ana menüde 🏅 sayacı).', 'Yeni çeşit keşfinde kutlama kartı, titreşim ve melodi; art arda hasatta yükselen notalı kombo.', 'Dikey telefonda yakınlaştırma açıldı; iki parmakla döndürme ve ↺/↻ kamera düğmeleri eklendi.', 'Katalogda Tümü / Keşfedilen / Kilitli / Nadir filtreleri; kilitli nadir lale adları artık gizli.', 'Bazarda tekil çiçek satışı ve toplu soğan satışı; ana menüde hızlı ses/dil düğmeleri.', 'Düzeltmeler: Sonsuz bahçe gün sayacı, melez ad ayrımı, teras GPU bellek sızıntısı ve ?auto kayıt koruması.']
   },
   en: {
     title: 'Lale Bahçesi', sub: 'Build a palace tulip garden in the Ottoman Tulip Era.',
@@ -2552,7 +2584,15 @@ const STR = {
     shareLine: '{n} points · {st}★ · {v}/20 varieties', awWin: 'Lale Bahçesi: the Sultan’s festival', awStars: 'Lale Bahçesi: a three-star festival', awAll: 'Lale Bahçesi: 20 varieties',
     allGames: 'More games', newsTitle: 'What’s new and ledger', newsShort: 'What’s new', ledgerTitle: 'Festival ledger (best 5)', ledgerNone: 'No entries yet: finishing a game writes one here.', ledgerWin: 'Sultan’s festival', ledgerDaily: 'daily garden',
     rareUnknown: 'Rare Palace Tulip', catAll: 'All', catFound: 'Found', catLocked: 'Locked', catRare: 'Rare', catEmpty: 'No varieties match this filter.', rotCamL: 'Rotate camera left', rotCamR: 'Rotate camera right',
-    news: ['Unlocked pinch-to-zoom on portrait phones; added two-finger twist and ↺/↻ camera rotate buttons.', 'Catalogue filters (All / Found / Locked / Rare); locked rare tulip names stay hidden until discovered.', 'Single flower selling and bulk bulb selling at the bazaar; quick audio/language buttons on the title screen.', 'Fixes: endless garden day counter, unique hybrid names, terrace GPU geometry leak and ?auto save protection.']
+    achTitle: 'Gardener’s Notebook', achNew: 'New achievement', discHead: 'New variety!', comboN: 'Combo ×{n}',
+    s_games: 'Gardens finished', s_blooms: 'Tulips harvested', s_bred: 'Hybrids bred', s_var: 'Most varieties in one garden', s_sold: 'Flowers sold', s_fests: 'Festivals attended',
+    an_bloom1: 'First Harvest', ad_bloom1: 'Cut your first tulip.', an_bloom100: 'A Hundred Tulips', ad_bloom100: 'Harvest 100 tulips in total.',
+    an_bred1: 'First Hybrid', ad_bred1: 'Breed your first hybrid seedling.', an_bred25: 'Hybrid Master', ad_bred25: 'Breed 25 hybrid seedlings in total.',
+    an_var10: 'Ten Varieties', ad_var10: 'Discover 10 varieties in one garden.', an_var20: 'Twenty Varieties', ad_var20: 'Discover 20 varieties in one garden.',
+    an_rare1: 'Palace Tulip', ad_rare1: 'Discover a named rare tulip.', an_sold50: 'Bazaar Trader', ad_sold50: 'Sell 50 flowers in total.',
+    an_star3: 'Three Stars', ad_star3: 'Earn 3 stars at a festival.', an_win1: 'Sultan’s Festival', ad_win1: 'Win the Sultan’s festival.',
+    an_daily1: 'Gardener of the Day', ad_daily1: 'Finish a Daily Challenge garden.',
+    news: ['Gardener’s Notebook: 11 achievements and lifetime stats (in the middle of this window; 🏅 counter on the title screen).', 'A celebration card, vibration and a jingle when you discover a variety; a combo with rising notes for quick harvests.', 'Unlocked pinch-to-zoom on portrait phones; added two-finger twist and ↺/↻ camera rotate buttons.', 'Catalogue filters (All / Found / Locked / Rare); locked rare tulip names stay hidden until discovered.', 'Single flower selling and bulk bulb selling at the bazaar; quick audio/language buttons on the title screen.', 'Fixes: endless garden day counter, unique hybrid names, terrace GPU geometry leak and ?auto save protection.']
   }
 };
 
@@ -2561,7 +2601,7 @@ const $ = id => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
 const FLAG = { auto: qs.has('auto'), debug: qs.has('debug'), low: qs.has('low') };
 const KEY_S = 'arena.lale-bahcesi.settings', KEY_SAVE = 'arena.lale-bahcesi.save', KEY_BEST = 'arena.lale-bahcesi.best', KEY_LEDGER = 'arena.lale-bahcesi.ledger';
-const VERSION = 'v2.2', VERSION_DATE = { tr: 'Aralık 2026', en: 'December 2026' };
+const VERSION = 'v2.3', VERSION_DATE = { tr: 'Aralık 2026', en: 'December 2026' };
 const isQuiet = () => FLAG.auto || !!(window.Arena && Arena.quiet);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeInt = v => { const n = Number(v); return Number.isFinite(n) ? Math.round(n) : 0; };
@@ -2656,6 +2696,76 @@ window.addEventListener('error', e => { errors.push(String(e.message)); });
 /* ---------- state ---------- */
 let S = null, game = false, overlay = null, dirty = true, beautyDirty = true, cachedBeauty = 0, visDirty = true, catFilter = 'all', sel = null, tool = null, hover = null, prevOverlay = null;
 let botAcc = 0, botDone = false, brushQueue = [];
+
+/* ---------- v2.3 Bahçıvan Defteri: lifetime counters + achievements, and the celebration card ----------
+   Own key (KEY_ACH); never touches the save S, the sim dice (rnd), scoring or the economy. Silent on ?auto, ?sim and Arena.quiet. */
+const KEY_ACH = 'arena.lale-bahcesi.ach';
+const ACH = [
+  { id: 'bloom1', test: L => L.blooms >= 1 },
+  { id: 'bloom100', test: L => L.blooms >= 100 },
+  { id: 'bred1', test: L => L.bred >= 1 },
+  { id: 'bred25', test: L => L.bred >= 25 },
+  { id: 'var10', test: L => L.maxVar >= 10 },
+  { id: 'var20', test: L => L.maxVar >= 20 },
+  { id: 'rare1', test: L => L.rare >= 1 },
+  { id: 'sold50', test: L => L.sold >= 50 },
+  { id: 'star3', test: L => L.star3 >= 1 },
+  { id: 'win1', test: L => L.wins >= 1 },
+  { id: 'daily1', test: L => L.dailies >= 1 }
+];
+let achData = null;
+function achLoad() {
+  if (achData) return achData;
+  const d = { L: { blooms: 0, bred: 0, maxVar: 0, rare: 0, sold: 0, star3: 0, wins: 0, dailies: 0, games: 0, fests: 0 }, got: {} };
+  const raw = load(KEY_ACH);
+  if (raw && typeof raw === 'object') {
+    if (raw.L && typeof raw.L === 'object') for (const k in d.L) d.L[k] = Math.max(0, safeInt(raw.L[k]));
+    if (raw.got && typeof raw.got === 'object') for (const a of ACH) if (typeof raw.got[a.id] === 'string') d.got[a.id] = raw.got[a.id].slice(0, 10);
+  }
+  return (achData = d);
+}
+const achCount = () => { const d = achLoad(); return ACH.filter(a => d.got[a.id]).length; };
+const achOn = () => !!S && !isQuiet() && !qs.has('sim');
+function achCheck(d) {
+  for (const a of ACH) {
+    if (d.got[a.id] || !a.test(d.L)) continue;
+    d.got[a.id] = new Date().toISOString().slice(0, 10);
+    pop('ach', T('achNew'), T('an_' + a.id));
+  }
+  store(KEY_ACH, d);
+}
+function achAdd(k, n = 1) { if (!achOn() || n <= 0) return; const d = achLoad(); d.L[k] += n; achCheck(d); }
+function achMax(k, v) { if (!achOn()) return; const d = achLoad(); if (v > d.L[k]) { d.L[k] = v; achCheck(d); } }
+
+// celebration card: queued, one at a time; petals + vibration only when motion/vibration are allowed
+let popQ = [], popBusy = false, popTimer = 0;
+function pop(kind, head, text) {
+  if (isQuiet()) return;
+  popQ.push({ kind, head, text });
+  if (!popBusy) popNext();
+}
+function popNext() {
+  const el = $('pop'), it = popQ.shift();
+  if (!el) { popQ = []; popBusy = false; return; }
+  if (!it) { popBusy = false; el.className = 'hidden'; el.textContent = ''; return; }
+  popBusy = true;
+  let petals = '';
+  if (!REDUCED) for (let i = 0; i < 9; i++) { const a = i / 9 * 6.2832; petals += `<i style="--i:${i};--dx:${Math.round(Math.cos(a) * 110)}px;--dy:${Math.round(Math.sin(a) * 60 - 20)}px"></i>`; }
+  el.className = 'hidden'; el.innerHTML = `<small>${esc(it.head)}</small><b>${esc(it.text)}</b>${petals}`;
+  void el.offsetWidth; // restart the entrance animation for back-to-back cards
+  el.className = 'k-' + it.kind + (REDUCED ? '' : ' show');
+  sfx(it.kind === 'ach' ? 'ach' : 'disc');
+  try { if (navigator.vibrate) navigator.vibrate(it.kind === 'ach' ? [60, 40, 60, 40, 120] : [40, 30, 40]); } catch (e) { /* unsupported */ }
+  clearTimeout(popTimer); popTimer = setTimeout(popNext, 2600);
+}
+// harvest combo: picks within 2.2 s of each other build a chain; the pick note climbs the scale and milestones get a toast
+let pickCombo = 0, pickAt = 0;
+function comboHit(n) {
+  if (isQuiet()) return;
+  const now = performance.now(), prev = now - pickAt < 2200 ? pickCombo : 0;
+  pickCombo = prev + n; pickAt = now;
+  if ([3, 6, 10, 15, 25].some(s => prev < s && pickCombo >= s)) toast(Tn('comboN', pickCombo), 'good');
+}
 const START_VARIETY = 0;
 function makeTiles(r = Math.random) {
   const a = [];
@@ -2701,6 +2811,9 @@ function discover(v) {
   if (S.discovered.length >= 20 && window.Arena && !FLAG.auto) Arena.award('lale-20', T('awAll'));
   toast(`${T('newVariety')} ${nameOf(v)}`, 'good');
   sfx('good');
+  if (achOn()) pop('disc', T('discHead'), nameOf(v));
+  achMax('maxVar', S.discovered.length);
+  if (NAMED[v]) achAdd('rare');
 }
 function breed(a, b) {
   const da = dec(a), db = dec(b);
@@ -2767,7 +2880,8 @@ function harvestAt(x, y, quiet = false) {
   S.stats.blooms++;
   S.coached = true;
   tl.pl.c = true;
-  if (!quiet) { sfx('pick'); markDirty(); }
+  achAdd('blooms');
+  if (!quiet) { comboHit(1); sfx('pick'); markDirty(); }
   return true;
 }
 /* ---------- batch brush tool (watering & harvest) ---------- */
@@ -2814,7 +2928,7 @@ function executeBrushQueue() {
     }
   }
   if (harvested > 0 || watered > 0) {
-    if (harvested > 0) sfx('pick');
+    if (harvested > 0) { comboHit(harvested); sfx('pick'); }
     if (watered > 0) sfx('water');
     markDirty();
     if (harvested && watered) toast(`${T('picked')} (${harvested}) · ${T('watered')} (${watered})`, 'good');
@@ -2842,6 +2956,7 @@ function sellFlower(i) {
   if (!f) return 0;
   const gain = sellPrice(f.v, f.q, true);
   S.akce += gain;
+  achAdd('sold');
   return gain;
 }
 function sellFlowerByVariety(v) {
@@ -2855,6 +2970,7 @@ function sellAllFlowers() {
   if (!S.flowers.length) return;
   let sum = 0;
   for (const f of S.flowers) sum += sellPrice(f.v, f.q, true);
+  achAdd('sold', S.flowers.length);
   S.flowers = [];
   S.akce += sum; sfx('coin'); toast(`${T('sold')} +${sum}`, 'good'); markDirty();
 }
@@ -2923,6 +3039,7 @@ function breedPass() {
         const child = breed(tl.pl.v, nt.pl.v);
         S.bulbs[child] = (S.bulbs[child] || 0) + 1;
         S.stats.bred++;
+        achAdd('bred');
         toast(`${T('newSeed')} ${nameOf(child)}`, 'info');
       }
     }
@@ -3078,6 +3195,7 @@ function openFestival() {
   if (record && !isQuiet()) store(KEY_BEST, Object.assign({}, best, { score: b.score, stars }));
   S.lastFest = { season: S.season, score: b.score, stars, parts: b.parts, varieties: S.discovered.length, blooms: S.stats.blooms, akce: S.akce, record };
   if (stars === 3 && window.Arena && !FLAG.auto) Arena.award('lale-3stars', T('awStars'));
+  achAdd('fests'); if (stars === 3) achAdd('star3');
   // the jury's verdict feeds the economy: prize akçe, reputation (cut flowers sell higher per tier) and a gift bulb
   const jury = juryOf(S), tierBefore = repTier();
   const fav = jury.jurors.reduce((a, r) => (r.score > a.score ? r : a));
@@ -3120,6 +3238,7 @@ function endGame() {
   S.ended = true;
   const f = S.lastFest;
   S.won = f.stars === 3 && S.discovered.length >= 20;
+  achAdd('games'); if (S.won) achAdd('wins'); if (S.daily) achAdd('dailies');
   // arena-kit: the Sultan's festival badge, and the daily streak for the day this garden was seeded with
   S.arenaStreak = null;
   if (window.Arena && !FLAG.auto) {
@@ -4286,7 +4405,8 @@ function renderTitle() {
   $('b-news').textContent = VERSION + ' · ' + VERSION_DATE[cfg.lang === 'en' ? 'en' : 'tr'] + ' · ' + T('newsShort');
   const best = load(KEY_BEST);
   const bScore = best ? safeInt(best.score) : 0, bStars = best ? safeInt(best.stars) : 0, bVar = best ? safeInt(best.varieties) : 0;
-  $('title-best').innerHTML = best ? `<span>🏆 ${T('best')}: <b>${bScore}</b> · ${bStars}★${bVar ? ' · ' + bVar + ' ' + T('varieties').toLowerCase() : ''}</span>` : `<span>${T('bestNone')}</span>`;
+  const an = achCount(), anTxt = an ? ` · 🏅 ${an}/${ACH.length}` : '';
+  $('title-best').innerHTML = best ? `<span>🏆 ${T('best')}: <b>${bScore}</b> · ${bStars}★${bVar ? ' · ' + bVar + ' ' + T('varieties').toLowerCase() : ''}${anTxt}</span>` : `<span>${T('bestNone')}${anTxt}</span>`;
   const sv = load(KEY_SAVE);
   // an ended game stays continuable once the player chose the endless garden on the end screen
   $('b-cont').classList.toggle('hidden', !sv || (sv.ended && !sv.endless));
@@ -4296,10 +4416,21 @@ function renderTitle() {
   if (window.Arena) { const d = Arena.daily(); db.classList.remove('hidden'); db.textContent = `${T('daily')} · ${d.done ? T('dailyDone') + ' · ' : ''}${T('dailyLine').replace('{s}', d.streak).replace('{b}', d.best)}`; }
   syncTitleQuick();
 }
+function renderAch() {
+  const d = achLoad(), L = d.L;
+  $('ach-head').textContent = `${T('achTitle')} · ${achCount()}/${ACH.length}`;
+  $('ach-stats').innerHTML = [['s_games', L.games], ['s_blooms', L.blooms], ['s_bred', L.bred], ['s_var', L.maxVar], ['s_sold', L.sold], ['s_fests', L.fests]]
+    .map(([k, v]) => `<li><span>${T(k)}</span><b>${safeInt(v)}</b></li>`).join('');
+  $('ach-list').innerHTML = ACH.map(a => {
+    const at = d.got[a.id];
+    return `<li class="${at ? 'done' : 'lock muted'}"><span><b>${at ? '🏅' : '🔒'} ${T('an_' + a.id)}</b><small>${T('ad_' + a.id)}</small></span><span class="muted">${at ? esc(at) : ''}</span></li>`;
+  }).join('');
+}
 function renderNews() {
   const L = cfg.lang === 'en' ? 'en' : 'tr';
   const led = load(KEY_LEDGER), list = Array.isArray(led) ? led : [];
   $('ledger-list').innerHTML = list.length ? list.map((e, i) => `<li><span>${i + 1}. <b>${safeInt(e && e.score)}</b> · ${safeInt(e && e.stars)}★ · ${safeInt(e && e.varieties)}/20${e && e.won ? ' · ' + T('ledgerWin') : ''}${e && e.daily ? ' · ' + T('ledgerDaily') : ''}</span><span class="muted">${esc(String((e && e.at) || '').slice(0, 16))}</span></li>`).join('') : `<li class="muted">${T('ledgerNone')}</li>`;
+  renderAch();
   $('news-ver').textContent = VERSION + ' · ' + VERSION_DATE[L];
   $('news-list').innerHTML = STR[L].news.map(t => `<li>${t}</li>`).join('');
 }
@@ -4381,6 +4512,7 @@ function continueGame() { if (glFail) return;
   setupSeason();
   // a save taken while the festival screen was open goes back to that screen, so the reward is not paid twice
   if (S.festPending && S.lastFest && S.lastFest.jury) { renderFest(); show('fest'); } else show(null);
+  achMax('maxVar', S.discovered.length); // a garden saved before the notebook existed still counts
 }
 function togglePause() {
   if (!game) return;
@@ -4450,7 +4582,9 @@ function sfx(k) {
     case 'plant': note(330, t, 'triangle', 0.25, 0.25, sfxBus); note(440, t + 0.05, 'triangle', 0.2, 0.15, sfxBus); break;
     case 'water': noise(t, 0.35, 1800); break;
     case 'dig': noise(t, 0.2, 600); break;
-    case 'pick': note(880, t, 'sine', 0.2, 0.18, sfxBus); break;
+    case 'pick': note(880 * Math.pow(2, SCALE[Math.min(Math.max(pickCombo - 1, 0), 6)] / 12), t, 'sine', 0.2, 0.18, sfxBus); break; // a lone pick (combo 1) keeps the old 880 Hz
+    case 'disc': [587, 740, 880, 1175].forEach((f, i) => note(f, t + i * 0.07, 'triangle', 0.22, 0.18, sfxBus)); break;
+    case 'ach': [523, 659, 784, 1046].forEach((f, i) => note(f, t + i * 0.09, 'sine', 0.3, 0.2, sfxBus)); note(2093, t + 0.4, 'sine', 0.35, 0.08, sfxBus); break;
     case 'coin': note(1320, t, 'triangle', 0.12, 0.2, sfxBus); note(1760, t + 0.07, 'triangle', 0.16, 0.2, sfxBus); break;
     case 'click': note(900, t, 'square', 0.05, 0.06, sfxBus); break;
     case 'good': note(660, t, 'triangle', 0.15, 0.2, sfxBus); note(990, t + 0.08, 'triangle', 0.2, 0.2, sfxBus); break;
