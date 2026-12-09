@@ -1,5 +1,14 @@
 # Değişiklik günlüğü
 
+## v2.4 · Aralık 2026
+
+Yenilikler
+- **Güzellik dökümü:** Üst çubukta Güzellik değerine dokununca (ya da Enter) çeşit / uyum / simetri / süs puanlarını, sonraki yıldıza kalan puanı ve en zayıf parça için ipucunu gösteren kart açılır. Puan hesabı değişmez.
+- **Bazarda fiyat yönü:** Piyasa listesinde her çeşidin yanında önceki güne göre ▲ / ▼ / – görünür (eski kayıtlarda ilk gün sonuna kadar gizli). Çılgınlığın ne zaman çökeceği gösterilmez.
+- **Kalıcı don rozeti:** Don uyarısının ertesi günü ekranda ❄ rozeti kalır; bildirimi kaçıran oyuncu da genç soğanlarını koruyabilir.
+
+Değişmeyenler: oyun dengesi, puanlama, simülasyon zarları (`rnd`), melezleme/fiyat olasılıkları ve mevcut localStorage anahtarları. Fiyat yönü için kayda yalnızca `mprev` yan alanı eklenir (zar kullanmaz).
+
 ## v2.3 · Aralık 2026
 
 Yenilikler
