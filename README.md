@@ -67,6 +67,7 @@
 
 - **Hybrid breeding:** Two blooming tulips on neighbouring tiles can breed a hybrid seed; new varieties go into the catalogue (`C`), which can be filtered by All, Found, Locked or Rare.
 - **Bazaar & tulip mania:** Sell bulbs (one by one or all at once) and cut flowers (individually or all at once) at the bazaar (`B`) and buy bulb packs there. Prices rise and crash, especially during a tulip mania.
+- **Beauty breakdown, price arrows & frost badge:** Tapping the Beauty stat in the HUD opens a card with the four score parts, points to the next star and a tip for the weakest part. The bazaar market list shows ▲/▼ against the previous day, and a ❄ badge stays on screen on the day before a frost.
 - **Gardener's Notebook & feedback:** 11 achievements and lifetime stats are kept on this device (title screen → the "What's new" button; stored under `arena.lale-bahcesi.ach`). Discovering a variety or unlocking an achievement shows a celebration card with a jingle and vibration (petals and motion are dropped under reduced motion), and quick successive harvests build a combo whose pick note climbs the scale.
 - **Garden construction:** Build paths, beds, a pool with turtles, cypress and plane trees, lanterns and benches from the build bar; the erase tool removes them.
 - **Pests & weather:** Aphids can appear on a tulip (clean them from the tile panel), and a frost warning comes the day before a frost that can damage young bulbs.
